@@ -73,10 +73,12 @@
 #homeScene .gw-travel h2{font-size:22px}
 #homeScene .gw-inspector{width:330px;max-height:calc(100% - 160px)}
 #homeScene .gw-pilot{left:20px;transform:none;width:min(430px,60%);padding:12px 16px}
-#homeScene .gw-world-label{min-width:120px;max-width:170px;font-size:11px;padding:8px 12px}.gw-compact .gw-team-quote{display:none}.gw-compact .gw-world-label.selected .gw-team-quote{display:block}
+#homeScene .gw-world-label{min-width:120px;max-width:170px;font-size:11px;padding:8px 12px}
 #homeScene .gw-speech{width:130px;font-size:9.5px}
 .reef-focus .gw-travel,.reef-focus .gw-inspector{display:none}
 
+/* Touch screens of any size get the swim pad. */
+@media(max-width:800px),(pointer:coarse){.gw-swim-pad{display:grid;grid-template-columns:repeat(3,44px);gap:5px;touch-action:none}}
 @media(max-width:800px){
  .garden-ui{--gw-top:auto}
  .gw-travel{top:auto;bottom:55px;left:12px;right:12px;width:auto;padding:10px 12px;border-radius:22px;max-height:45dvh}
@@ -89,17 +91,22 @@
  .garden-ui:has(.gw-inspector:not([hidden])) .gw-travel{display:none}
  .gw-close{width:44px;height:44px}
  .gw-world-label{max-width:138px;min-width:110px;padding:9px;font-size:10px}.gw-world-label em,.gw-world-label .gw-team-quote{display:none}
- .gw-speech{max-width:125px;font-size:10px;max-height:66px;overflow:hidden}.gw-node-label{max-width:120px;font-size:10px}
+ .gw-speech{max-width:150px;font-size:11px}
+ /* The open card already holds the conversation. */
+ body:has(.gw-inspector:not([hidden])) .gw-speech{display:none}
+ .gw-node-label{max-width:120px;font-size:10px}
  .gw-pilot{bottom:35px;padding:12px;gap:8px;width:calc(100% - 28px);box-sizing:border-box}.gw-pilot strong{font-size:15px}.gw-pilot>span{display:none}
- .gw-swim-pad{display:grid;grid-template-columns:repeat(3,44px);gap:5px;touch-action:none}
+ .gw-pilot:not([hidden]){display:grid;grid-template-columns:1fr auto}.gw-pilot strong,.gw-pilot>button{grid-column:1}.gw-swim-pad{grid-area:1/2/4/3;align-self:center}
  .gw-swim-pad button{min-height:44px;padding:8px;touch-action:none}.gw-swim-pad button:first-child{grid-column:2}.gw-swim-pad button:nth-child(2){grid-column:1}.gw-swim-pad .held{background:#ffc95c}
  .gw-piloting .gw-speech{display:none}
- /* Homepage on phones: the garden toggle and inspector hang from the top, clear of the composer below. */
+ /* Homepage on phones: the garden toggle hangs from the top. An open pod or a swim takes the composer's place below. */
  /* The garden pill docks into the top bar beside the scene controls, leaving the water clear. */
  #homeScene .garden-ui{--gw-top:10px}
  #homeScene .gw-travel{top:var(--gw-top);bottom:auto;left:10px;right:auto;width:auto;max-width:calc(100% - 20px);max-height:min(60dvh,calc(100% - 20px));padding:3px 6px;border-radius:20px;z-index:26}
  #homeScene .gw-travel .gw-toggle{font-size:11px;padding:6px 8px;gap:5px;min-height:30px}#homeScene .gw-travel .gw-toggle span{font-size:13px} #homeScene .gw-travel.expanded{right:10px;padding:10px 12px}
- #homeScene .gw-inspector{top:56px}
- #homeScene .gw-inspector{top:var(--gw-top);bottom:auto;left:10px;right:10px;height:auto;max-height:52dvh;padding:14px}
- #homeScene .gw-pilot{left:14px;width:calc(100% - 28px);bottom:230px}
+ /* The scene can be taller than a small screen, so both sit above the visible edge. */
+ #homeScene :is(.gw-inspector,.gw-pilot){--gw-foot:max(12px,calc(100% - 100svh + 76px))}
+ #homeScene .gw-inspector{top:auto;bottom:var(--gw-foot);left:10px;right:10px;width:auto;height:52%;max-height:none;padding:16px}
+ #homeScene .gw-pilot{left:14px;width:calc(100% - 28px);bottom:var(--gw-foot)}
+ #homeScene:has(.gw-inspector:not([hidden]),.gw-pilot:not([hidden])) .hero{visibility:hidden}
 }

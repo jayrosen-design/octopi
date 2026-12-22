@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Reef research demo · Octopi AI</title><meta name="description" content="Watch a reef of clay octopi discuss real papers on agentic AI research, from RAG to December 2026, and build a cited answer together.">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.webgpu.min.js","three/webgpu":"./vendor/three/three.webgpu.min.js","three/tsl":"./vendor/three/three.tsl.min.js","three/addons/controls/OrbitControls.js":"./vendor/three/OrbitControls.js"}}</script>
+<link rel="stylesheet" href="garden-world.css?v=7"><link rel="stylesheet" href="clay-interaction.css?v=world2"><link rel="stylesheet" href="reef-scene.css"><link rel="stylesheet" href="site-navigation.css?v=3"><link rel="stylesheet" href="demo.css"><script defer src="site-navigation.js?v=flow3"></script></head>
+<body class="demo-page">
+<canvas id="world" tabindex="0" aria-label="Underwater reef where six teams of clay octopi discuss research papers. Drag to look around."></canvas>
+<p class="demo-loading" id="loading" role="status">Waking the octopi…</p>
+<div class="demo-title"><span class="demo-tag">Scripted conversation · real papers</span><h1 id="chapterName">How do you build AI agents that do research people can trust?</h1><p id="chapterTopic"></p></div>
+<button class="demo-follow" id="follow" type="button" hidden>Follow the tour</button>
+<section class="demo-player" aria-label="Tour controls">
+ <div class="demo-now" id="now" hidden></div>
+ <div class="demo-buttons"><button id="previous" type="button" aria-label="Previous line">⏮</button><button id="play" type="button" class="demo-play">Pause</button><button id="next" type="button" aria-label="Next line">⏭</button><button id="speed" type="button" aria-label="1× playback speed">1×</button></div>
+ <nav class="demo-chapters" id="chapters" aria-label="Chapters"></nav>
+</section>
+<aside class="demo-panel" id="panel">
+ <button class="demo-fold" id="fold" type="button" aria-expanded="true"><span class="demo-grip" aria-hidden="true"></span><span id="foldText">Chat, papers and report</span></button>
+ <div class="demo-tabs" role="tablist" aria-label="Demo notes"><button role="tab" id="tab-chat" aria-selected="true" type="button">Chat</button><button role="tab" id="tab-papers" aria-selected="false" tabindex="-1" type="button">Papers</button><button role="tab" id="tab-report" aria-selected="false" tabindex="-1" type="button">Report</button></div>
+ <div class="demo-pane" role="tabpanel" id="pane-chat" aria-labelledby="tab-chat" tabindex="0"><div id="chat" role="log" aria-label="Conversation"></div></div>
+ <div class="demo-pane" role="tabpanel" id="pane-papers" aria-labelledby="tab-papers" tabindex="0" hidden><div class="demo-sort"><label for="sort">Sort by</label><select id="sort"><option value="arrival">Order in the tour</option><option value="new">Newest first</option><option value="cites">Most cited</option><option value="likes">Most upvoted on Hugging Face</option></select></div><p class="demo-small" id="paperNote"></p><ol id="paperList" class="demo-papers"></ol></div>
+ <div class="demo-pane" role="tabpanel" id="pane-report" aria-labelledby="tab-report" tabindex="0" hidden><article id="report"></article><div class="demo-actions"><button id="copyReport" type="button">Copy as Markdown</button><button id="saveReport" type="button">Save to my projects</button><a href="index.html" id="askOwn">Ask your own question</a></div><p class="demo-small" id="reportStatus" role="status"></p></div>
+</aside>
+<button id="musicToggle" type="button">♫ Play music</button>
+<script type="module" src="demo.js"></script>
+</body></html>

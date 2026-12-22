@@ -6,11 +6,13 @@ export function clayTexture(repeat=2){
  const size=512;
  if(!clayHeightData){
  const data=new Uint8Array(size*size*4);const dents=Array.from({length:18},(_,i)=>({x:(Math.sin(i*12.78)*.5+.5)*size,y:(Math.cos(i*8.31)*.5+.5)*size,r:16+(i*17)%55}));
+ // Each dent only touches the pixels it covers, wrapping at the edges so the texture tiles.
+ const pressed=new Float32Array(size*size);
+ for(const d of dents){const reach=Math.ceil(d.r);for(let j=-reach;j<=reach;j++)for(let i=-reach;i<=reach;i++){const x=Math.round(d.x)+i,y=Math.round(d.y)+j,r=Math.hypot(x-d.x,y-d.y)/d.r;if(r<1)pressed[((y+size)%size)*size+(x+size)%size]+=-12*(1-r*r)+Math.sin(r*55)*2.4*(1-r);}}
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
   const u=x/size*Math.PI*2,v=y/size*Math.PI*2;
   let h=145+17*Math.sin(3*u+2*Math.sin(v))+10*Math.cos(7*v+Math.sin(3*u))+5*Math.sin(23*u+4*Math.sin(5*v));
-  const grain=(Math.sin(x*127.1+y*311.7)*43758.5453)%1;h+=grain*5;
-  for(const d of dents){const dx=Math.min(Math.abs(x-d.x),size-Math.abs(x-d.x)),dy=Math.min(Math.abs(y-d.y),size-Math.abs(y-d.y));const r=Math.sqrt(dx*dx+dy*dy)/d.r;if(r<1){h-=12*(1-r*r);h+=Math.sin(r*55)*2.4*(1-r);}}
+  const grain=(Math.sin(x*127.1+y*311.7)*43758.5453)%1;h+=grain*5+pressed[y*size+x];
   const i=(y*size+x)*4;data[i]=data[i+1]=data[i+2]=Math.max(0,Math.min(255,h));data[i+3]=255;
  }
  clayHeightData=data;
