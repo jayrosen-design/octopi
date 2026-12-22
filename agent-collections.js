@@ -40,7 +40,7 @@ export function contributeToPod(agentId,teamId,itemIds){
  let shared={};try{shared=JSON.parse(localStorage.getItem(POD_STORE)||'{}');}catch{}
  const existing=Array.isArray(shared[teamId])?shared[teamId]:[],known=new Set(existing.map(n=>n.id));
  const agent=CORE_AGENTS.find(a=>a.id===agentId)?.name||agentId;
- const incoming=items.filter(x=>!known.has('coll-'+x.id)).map(x=>({id:'coll-'+x.id,title:x.title,type:'shared',origin:agent+"'s collection",note:(x.note||x.title).slice(0,1600),url:x.url||undefined,kind:TYPE_LABEL[x.type]||'Note',citation:x.url?x.title+'. '+x.url:undefined}));
+ const incoming=items.filter(x=>!known.has('coll-'+x.id)).map(x=>({id:'coll-'+x.id,title:x.title,type:'shared',origin:agent+"'s collection",note:(x.note||x.title).slice(0,1600),url:x.url||undefined,kind:TYPE_LABEL[x.type]||'Note',demo:!!x.demo,citation:x.url?x.title+'. '+x.url:undefined}));
  const next=[...existing,...incoming].slice(-POD_LIMIT);
  try{localStorage.setItem(POD_STORE,JSON.stringify({...shared,[teamId]:next}));}catch{return 0;}
  for(const item of items){if(!item.contributed.includes(teamId))item.contributed.push(teamId);}write(all);

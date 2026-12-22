@@ -3,7 +3,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 import json, os, socket
 
 ROOT = Path(__file__).resolve().parent
@@ -23,10 +23,17 @@ class Handler(SimpleHTTPRequestHandler):
     def allowed(self):
         host=self.headers.get('Host','')
         return host in ('127.0.0.1:8765','localhost:8765') and self.headers.get('Origin','http://'+host)=='http://'+host
+    def hidden(self):
+        # The file handler decodes the path, so the check has to decode it too.
+        path=unquote(urlsplit(self.path).path).lower()
+        return path.endswith(('.py','.env')) or '/.' in path
+    def do_HEAD(self):
+        if not self.allowed() or self.hidden():return self.send_error(404)
+        return super().do_HEAD()
     def do_GET(self):
         if not self.allowed():return self.json_response(403,{'error':'Local preview only.'})
         if self.path=='/api/status':return self.json_response(200,{'navigator':bool(os.getenv('UF_NAVIGATOR_API_KEY') or os.getenv('NAVIGATOR_TOOLKIT_API_KEY')),'tavily':bool(os.getenv('TAVILY_API_KEY'))})
-        if Path(urlsplit(self.path).path).suffix in ('.py','.env') or '/.' in self.path:return self.json_response(404,{'error':'Not found.'})
+        if self.hidden():return self.json_response(404,{'error':'Not found.'})
         if self.path=='/':self.path='/index.html'
         return super().do_GET()
     def do_POST(self):

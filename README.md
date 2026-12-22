@@ -7,7 +7,8 @@ Repository: <https://github.com/jayrosen-design/octopi>
 - **Zero build step.** Static HTML/CSS/ES modules plus a 100-line Python bridge. No npm, no bundler.
 - **Demo first, live when connected.** Everything runs as an explicitly labelled demo. Add a UF NaviGator key (chat models + Kokoro speech) and a Tavily key (web search) for real research.
 - **Local-first.** Accounts, research, agent collections and garden bubbles live in `localStorage`; optional Firebase auth and Google Drive sync layer on top.
-- **WebGPU.** Three.js `WebGPURenderer` with TSL caustics, falling back to WebGL 2.
+- **Live 3D on every screen.** Three.js `WebGPURenderer` with TSL clay, falling back to WebGL 2. Phones get the same animated octopi, and the workshop works by touch.
+- **A guided demo.** `demo.html` plays a whole reef discussing 43 published papers on AI research agents, ending in a cited report.
 
 ---
 
@@ -18,7 +19,7 @@ Repository: <https://github.com/jayrosen-design/octopi>
 3. [Architecture](#architecture)
 4. [Pages](#pages)
 5. [Module reference](#module-reference)
-6. [Research pipeline](#research-pipeline)
+6. [Research pipeline](#research-pipeline) and [The demo](#the-demo)
 7. [Window messaging protocol](#window-messaging-protocol)
 8. [Data model and storage](#data-model-and-storage)
 9. [Agent collections and pod bubbles](#agent-collections-and-pod-bubbles)
@@ -54,7 +55,7 @@ Optional environment keys (used when the browser does not supply its own):
 | `UF_NAVIGATOR_API_KEY` or `NAVIGATOR_TOOLKIT_API_KEY` | UF NaviGator chat completions, model list and Kokoro speech |
 | `TAVILY_API_KEY` | Tavily web search and page extraction |
 
-Internet access is needed for the providers, the pinned Three.js modules (`unpkg.com/three@0.184.0`), fonts, and — when configured — the Firebase and Google Identity SDKs.
+Three.js 0.184.0 is included in `vendor/three/`, so the 3D scenes need no network. Internet access is needed for the providers, fonts, and — when configured — the Firebase and Google Identity SDKs.
 
 ---
 
@@ -71,6 +72,8 @@ flowchart LR
     H -- Octopi Garden --> G[garden.html<br/>Pods and knowledge graphs]
     H -- Projects --> F[projects.html<br/>Export · Import · Google Drive]
     H -- Mold an Agent --> S[workshop.html<br/>Clay sculpting]
+    W -- Watch the reef research --> T[demo.html<br/>Guided demo]
+    T -- save the report --> F
     D -- saved --> F
     P -- contribute --> G
 ```
@@ -80,7 +83,8 @@ flowchart LR
 3. **The reef** (`index.html`) is the home: the four-agent crew in the foreground with their own data bubble, the Garden pods behind them, and the composer with **Deep Research**, **Experts** and **Documents** modes.
 4. Starting a question opens the **research desk** as an in-scene overlay (left) and the **octopi chat** (right). The camera re-frames the open water between them.
 5. Each agent keeps an **own collection**; one tap contributes it to the crew's shared bubble, which grows live in the Garden.
-6. **Projects** gathers everything as a single project file for export, import, or Google Drive sharing with collaborators.
+6. **The demo** (`demo.html`) needs no keys: five pods and your crew talk through 43 real papers, their bubbles fill as they go, and the findings become one cited report. See [The demo](#the-demo).
+7. **Projects** gathers everything as a single project file for export, import, or Google Drive sharing with collaborators.
 
 ---
 
@@ -94,15 +98,16 @@ flowchart TB
             IDX[index.html]
             GAR[garden.html]
             WS[workshop.html]
+            DEM[demo.html]
             PNL[panel.html<br/>iframe inside index]
             FLOW[welcome · account · projects · about]
         end
         subgraph Scene["3D scene modules"]
             GW[garden-world.js]
             RR[research-reef.js]
-            CA[clay-agent.js · fidelity.js]
+            CA[clay-rig.js · clay-agent.js · clay-props.js<br/>crew-looks.js · clay-lineup.js · fidelity.js]
             CG[clay-grab.js · clay-tools.js<br/>clay-contacts.js · clay-dynamics.js]
-            CO[clay-ocean.js · clay-texture.js]
+            CO[clay-scene.js · garden-scene.js<br/>clay-ocean.js · clay-texture.js · clay-graph.js]
         end
         subgraph State["Local-first state"]
             RS[research-store.js]
@@ -128,7 +133,6 @@ flowchart TB
         TAV[Tavily<br/>search · extract]
         FB[Firebase Auth]
         GD[Google Drive API]
-        CDN[unpkg three@0.184]
     end
     IDX --> GW & RR & CA & CG & CO
     IDX <-- postMessage --> PNL
@@ -138,14 +142,14 @@ flowchart TB
     RS & AC & AS & PF & OA & OC --> LS
     OA -. on demand .-> FB
     PF -. on demand .-> GD
-    Scene --> CDN
+    DEM --> GW
     NAV --> OA
 ```
 
 Design principles:
 
-- **No framework, no build.** Every page is a self-contained HTML file importing ES modules. Three.js is loaded through an import map from a pinned CDN version.
-- **The panel is an iframe.** `panel.html` owns the research pipeline. The reef embeds it (`?embedded=1&unified=1&overlay=1&mode=…`) and mirrors its events into the scene through `postMessage`. The panel also runs standalone.
+- **No framework, no build.** Every page is a self-contained HTML file importing ES modules. Three.js is loaded through an import map from the copy in `vendor/three/`.
+- **The panel is an iframe.** `panel.html` owns the research pipeline. The reef embeds it (`?embedded=1&unified=1&overlay=1&mode=…`) and mirrors its events into the scene through `postMessage`. Opened on its own, it sends the visitor to the reef with the desk open.
 - **Local-first state.** Modules under *State* each own one `localStorage` key and publish DOM `CustomEvent`s so any open view re-renders. Cross-tab updates arrive through the `storage` event.
 - **Providers are only reached through the bridge.** The browser never calls NaviGator or Tavily directly; `server.py` forwards to fixed hosts and redacts provider error bodies.
 
@@ -158,9 +162,10 @@ Design principles:
 | `welcome.html` | Intro and first-visit gate; "Begin" or "Continue as a guest" | `octopi-account.js` |
 | `account.html` | Local account, Google / Firebase guest sign-in, connection settings (Firebase config, Google client ID, Drive folder) | `octopi-account.js`, `octopi-config.js` |
 | `index.html` | The reef: crew, Garden pods, composer, research desk overlay, octopi chat, agent panel with collections | almost everything |
-| `panel.html` | Research/expert panel workspace (standalone or embedded) | `panel.js`, `panel-layout.js` |
-| `garden.html` | Full-size Garden: visit pods, pilot an octopus, knowledge graphs, share notes between pods | `garden.js` → `garden-world.js` |
-| `workshop.html` | Clay workshop: sculpt and save a custom agent | `workshop.js` |
+| `panel.html` | Research, expert and document panel (embedded in the reef) | `panel.js`, `panel-crews.js`, `panel-layout.js` |
+| `garden.html` | Full-size Garden: visit pods, pilot an octopus, knowledge graphs, share notes between pods | `garden.js` → `garden-scene.js`, `garden-world.js` |
+| `demo.html` | Guided demo: the reef discusses 43 real papers and writes a cited report | `demo.js`, `demo-data.js`, `garden-world.js` |
+| `workshop.html` | Clay workshop: sculpt, dress and save a custom agent, by mouse or touch, with WebGPU or WebGL 2 | `workshop.js` |
 | `projects.html` | Project files: stats, saved research, agent collections, pod bubbles, export/import, Drive sync | `project-files.js`, `agent-collections.js` |
 | `about.html` | How the pieces fit and what is illustrative | — |
 | `landing.html` | Legacy redirect to `index.html` | — |
@@ -173,21 +178,29 @@ Design principles:
 
 | Module | Responsibility |
 | --- | --- |
-| `garden-world.js` | Mounts the Garden (pods, octopi, world labels, speech bubbles, knowledge graphs, travel panel, inspector, pilot HUD) either full-page or compact behind the reef. Accepts extra teams (the crew), listens for `garden-knowledge-updated` / `storage` to grow bubbles live. Exposes `expand()`, `releasePilot()`, `report()`. |
+| `garden-world.js` | Mounts the Garden (pods, octopi, world labels, speech bubbles, knowledge graphs, travel panel, inspector, pilot HUD) either full-page or compact behind the reef. Accepts extra teams (the crew), listens for `garden-knowledge-updated` / `storage` to grow bubbles live. Exposes `expand()`, `releasePilot()`, `report()`. With the `directed` option a script runs the conversation instead (used by the demo). |
+| `garden-scene.js` | Camera, light, terrain and render loop shared by the Garden and the demo. |
 | `garden-data.js` | The four authored demo pods, their ideas, dialogue and reference URLs. |
 | `research-reef.js` | Research bubbles above the crew: DOM orb per collection, source **chips** inside the orb (favicon or number) mirrored by beads on the sphere, speech bubbles, merge animation. Feeds from `octopi-evidence` messages. |
-| `clay-agent.js`, `fidelity.js` | Procedural clay octopus builder, arm animation, tools, TSL caustics and environment. |
+| `clay-rig.js` | The octopus itself: one shared clay material whose arms, eyelids and mouth move on the GPU. |
+| `clay-agent.js` | Assembles an octopus from the rig, look and held items; blinking, gaze, breathing. |
+| `clay-props.js` | The 22 clay items an octopus can hold. At most two at a time; the other arms stay free. |
+| `crew-looks.js` | One place for each named octopus's color, look and items, and its portrait in `assets/octopi/`. |
+| `clay-lineup.js` | Live octopi in ordinary page elements (cards, the welcome page) on one shared canvas. |
+| `clay-scene.js` | Phone and performance helpers: mesh merging, adaptive resolution, pausing off-screen scenes. |
+| `clay-graph.js` | Knowledge-bubble shells, note beads and threads, drawn as instances. |
+| `fidelity.js` | TSL caustics and the environment map. |
 | `clay-grab.js` | Picking, dragging and dropping clay objects; the fading control hint. |
 | `clay-tools.js`, `clay-contacts.js`, `clay-dynamics.js` | Tool click animations, contact/settling and lightweight spring physics. |
 | `clay-ocean.js`, `clay-texture.js` | Trench environment, walls, lights; procedural clay textures. |
 | `octopus-control.js` | WASD / arrow / touch-pad piloting of an octopus. |
-| `workshop.js` | Sculpting tools, undo, save to `agent-store.js`. |
+| `workshop.js` | Look, sculpting tools, held items, undo, save to `agent-store.js`. |
 
 ### State
 
 | Module | Key | Responsibility |
 | --- | --- | --- |
-| `research-store.js` | `deepsea-research-v1` | Saved research records (max 12), starter collections, `resumeResearch()`, points. |
+| `research-store.js` | `deepsea-research-v1` | Saved research records (`RESEARCH_LIMIT`, 24; the oldest demo run makes room first), starter collections, `resumeResearch()`, points. |
 | `agent-collections.js` | `octopi-agent-collections-v1` | Per-agent items; `recordEvidence()` routes pipeline events to the right agent; `contributeToPod()` writes into the Garden store. |
 | `agent-store.js` | `deepsea-clay-agents-v1` | Up to four molded custom agents. |
 | `project-files.js` | `octopi-project-meta-v1` | Bundles all keys into one JSON project; merge/replace import; Google Drive folder, save, list, load, share. |
@@ -257,12 +270,27 @@ Modes:
 | Mode | URL | Rounds | Agents |
 | --- | --- | --- | --- |
 | Deep Research | `panel.html?mode=research` | plan → 1 evidence review → report | Strategist, Investigator, Synthesizer, Reviewer |
-| Experts | `panel.html` | 4 rounds (perspectives, discussion, challenge, refinement) → moderator synthesis | Researcher, School Teacher, Instructional Designer, Education Leader (panel of 1, 2 or 4) |
-| Documents | `panel.html` with `panel-doc-method` | editorial co-write methods: Guided, Parallel Review, Pipeline, Roundtable | editorial crew |
+| Experts | `panel.html` | 4 rounds (perspectives, discussion, challenge, refinement) → moderator synthesis; a panel of 1 answers directly | Researcher, School Teacher, Instructional Designer, Education Leader (panel of 1, 2 or 4, the selected expert first) |
+| Documents | `panel.html` with `panel-doc-method` | Guided (plan → notes → decide), Parallel Review (1 round), Pipeline (one editor after another) or Roundtable (2 rounds) → edited version | Lead Editor, Copy Editor, Fact Checker, Audience & Accessibility |
 
-Budget: a Deep Research run uses six model calls, up to three searches and one extraction. A live four-round expert panel uses 17 model requests. The **Demo** button runs the same choreography with scripted replies and example sources, clearly labelled.
+Crews, rounds and demo wording live in `panel-crews.js`.
+
+Budget: a Deep Research run uses six model calls, up to three searches and one extraction. A live expert panel of four uses 17 model requests, a panel of two 9, and one expert 1. Documents uses 5 to 9, depending on the method. The connection dialog shows the number for the current run.
+
+Without keys, each mode still runs as a labelled demo. Experts gives scripted replies and example source cards. Documents makes simple checks of your own text in the browser (long sentences, claims that need a source, vague links). Deep Research offers **Watch an example**, a scripted discussion of 18 real papers; it does not search your question.
 
 Citation policy: the synthesizer may only cite `[n]` for gathered sources; the reviewer step replaces any other reference with `[citation unavailable]` and appends a numbered source list. This bounds references to the evidence pool; it is not independent fact-checking.
+
+---
+
+## The demo
+
+`demo.html` is a guided tour of the reef answering one question: *how do you build AI agents that do research people can trust?* Five pods and the visitor's crew discuss 43 papers. Cited papers swim into the speaker's bubble and link up, each pod's finding travels to the middle, and the report grows section by section.
+
+- **Controls.** Play, pause, back, next, speed, chapters (also `demo.html#lab` and so on), Space and the arrow keys. Drag to look around; **Follow the tour** takes the camera back. Tap a pod to visit it or a bead to open its paper.
+- **Notes.** Chat, Papers (sort by order, date, citations or upvotes; links to arXiv, Hugging Face and Google Scholar) and Report (copy as Markdown, or save to Projects).
+- **What is real.** Titles, authors, dates and links are real, and each summary is written from the paper's abstract. Citations are Semantic Scholar counts and upvotes are Hugging Face counts, both read on the date in `RETRIEVED`; a paper Semantic Scholar does not list says so. Bead size follows citations. The octopi's conversation is scripted, and the page says so.
+- **Updating it.** Edit `demo-data.js`: add a paper to `papers`, then cite its arXiv id in a line. `tests/data.test.mjs` fails if a citation has no entry or a paper is never discussed.
 
 ---
 
@@ -304,9 +332,10 @@ erDiagram
         string title
         string question
         string kind "Live research | Demo research"
-        string mode "research | panel"
+        string mode "research | experts | documents"
         boolean completed
         string summary
+        json setup "panel size, first expert, document method"
         number updated
     }
     SOURCE {
@@ -369,7 +398,7 @@ erDiagram
 | `octopi-account-v1` | `octopi-account.js` | Current account |
 | `octopi-intro-seen` | `octopi-account.js` | Skip the welcome gate |
 | `octopi-config-v1` | `octopi-config.js` | Firebase config, Google client ID, Drive folder name |
-| `deepsea-research-v1` | `research-store.js` | Up to 12 research records |
+| `deepsea-research-v1` | `research-store.js` | Up to 24 research records |
 | `octopi-agent-collections-v1` | `agent-collections.js` | `{agentId: [items]}` (60 per agent) |
 | `octopi-garden-knowledge-v1` | `garden-world.js` / `agent-collections.js` | `{podId: [notes]}` (24 per pod) |
 | `deepsea-clay-agents-v1` | `agent-store.js` | Up to 4 molded agents |
@@ -378,7 +407,7 @@ erDiagram
 | `octopi-provider-keys-v1` | `panel.js` | **Opt-in only**: NaviGator/Tavily keys and model |
 | `octopi-fx`, `octopi-audio-owner` | audio | Water-sound setting, cross-tab music owner |
 
-`sessionStorage` (per tab): `panel-question`, `panel-resume`, `panel-custom-agent`, `panel-expert-size`, `panel-doc-method`, `panel-home-mode`, `octopi-show-grid`, `deepsea-music`.
+`sessionStorage` (per tab): `panel-question`, `panel-resume`, `panel-custom-agent`, `panel-expert-size`, `panel-lead`, `panel-doc-method`, `panel-home-mode`, `octopi-show-grid`, `deepsea-music`.
 
 Events dispatched on `window` so open views re-render: `octopi-account`, `octopi-config`, `research-updated`, `collections-updated`, `garden-knowledge-updated`, `project-updated`, `drive-connected`.
 
@@ -468,7 +497,7 @@ sequenceDiagram
     B->>PB: work, then Save project to Drive
 ```
 
-Merge semantics (`importBundle(bundle, 'merge')`): records are unioned by `id`, newer `updated` wins; collections merge per agent; pod notes append unknown ids; contributors are unioned; your project name is kept unless it is still the default. `replace` adopts the file wholesale. Import also works from a downloaded `.octopi.json` without Drive.
+Merge semantics (`importBundle(bundle, 'merge')`): records are unioned by `id`, newer `updated` wins; collections merge per agent; pod notes append unknown ids. Nothing already on this device is dropped: incoming items fill the room left under each cap, newest first, and the page says how many did not fit; contributors are unioned; your project name is kept unless it is still the default. `replace` adopts the file wholesale. Import also works from a downloaded `.octopi.json` without Drive.
 
 Scope is `https://www.googleapis.com/auth/drive.file` — the app can only see files it created. Tokens live in page memory.
 
@@ -517,8 +546,9 @@ flowchart TB
     CAM[Camera framing<br/>setViewOffset between panels<br/>portrait lift on phones] --> WG
 ```
 
-- **Renderer.** `WebGPURenderer` from `three@0.184.0/build/three.webgpu.js`; `renderMode` in the Scene menu reports *WebGPU reef* or *WebGL 2 reef*.
-- **Octopi.** Built procedurally in `clay-agent.js`: mantle pulses, independent arm bends, held tools on alternating arms, facing logic so grouped octopi look at their teammates with a thinking glance. Custom agents from the workshop are added to the crew row.
+- **Renderer.** `WebGPURenderer` from `vendor/three/three.webgpu.min.js` (0.184.0); `renderMode` in the Scene menu reports *WebGPU reef* or *WebGL 2 reef*.
+- **Octopi.** Built procedurally by `clay-rig.js` and `clay-agent.js`. Arms, eyelids and mouths move in the vertex shader, so dozens of octopi share one material and a phone can draw them. Each holds up to two items and keeps its other arms free. Grouped octopi look at whoever is talking. Custom agents from the workshop join the crew row.
+- **Performance.** Still objects are merged, repeated ones are instanced, resolution adapts to the device, and scenes pause when they are off-screen or the tab is hidden.
 - **Crew bubble.** The front crew is injected into `garden-world.js` as an extra team (`CREW` in `index.html`) with its own graph (`graphY 5.05`, `shellRadius 1.4`) that also retains saved live research.
 - **Research orbs.** One orb per collection above an owner octopus; sources render as chips inside the orb (favicon or index) with matching beads on the sphere so nothing floats loose. A merge collapses beads into the orb.
 - **Camera framing.** `frameBetweenPanels()` applies `camera.setViewOffset`: horizontally to centre the water between the desk and the chat on desktop, vertically to lift the crew above the composer on portrait phones.
@@ -541,7 +571,7 @@ All three live under one **♫ Sound** menu in the nav; the menu collapses to in
 ```mermaid
 flowchart LR
     subgraph Desktop["≥ 1101px"]
-        N1[Brand · Home Garden Projects Mold-an-Agent About · My octopi · ♫ Sound · account]
+        N1[Brand · Home Demo Garden Projects Mold-an-Agent About · My octopi · ♫ Sound · account]
         S1[Garden pill top-left · Explore reef + ⚙ Scene top-right]
         O1[Desk overlay left · Chat overlay right · camera centred between]
     end
@@ -597,7 +627,8 @@ Provider keys: enter them in the research desk's **Connect NaviGator** dialog. T
 
 | Live when connected | Illustrative / authored |
 | --- | --- |
-| Plan generation, web search, page extraction, perspectives, synthesis, citation bounding | The **Demo** run: scripted replies, three example source cards |
+| Plan generation, web search, page extraction, perspectives, synthesis, citation bounding | Demo runs in the panel: scripted replies and example source cards; the Deep Research example uses real papers |
+| Links, titles, authors and dates of the 43 papers in `demo.html` | The conversation in `demo.html` |
 | Kokoro speech | Garden pod conversations, cross-pod introductions, graph *positions* (authored relationships, not embeddings) |
 | Saved research, collections, pod contributions, project files, Drive sync | Starter collections in the reef |
 | Firebase sign-in when configured | The animated mini-browser (represents activity, not a remote browser) |
@@ -608,7 +639,13 @@ AI-generated reports can contain mistakes. Open the sources, check citations and
 
 ## Verification
 
-Checked in a real browser (desktop widths and 390×844 phone emulation): welcome → account → reef flow, demo research through the overlay with the chat sidebar and camera re-framing, agent collections filling from pipeline events, one-tap contribution growing the crew bubble in the reef and in `garden.html`, project export/merge import, Drive UI in unconfigured state, Scene and Sound menus, and phone docking/compaction of the top bar. `node --check` passes for every module. Backend fixture tests cover routing, missing keys, origin rejection, extraction, chat, Kokoro binary responses and redacted provider errors.
+```bash
+node --test tests/data.test.mjs      # merge, storage caps, papers, panel crews, file references
+python server.py &                   # then, with Playwright installed:
+node --test tests/browser.test.mjs   # every page on a phone, the clay shader, the panel modes, the demo
+```
+
+The browser tests run in headless Chromium with software WebGL 2 and an emulated iPhone 13. They check that each page loads without errors and fits the screen, that the panel modes and the demo finish, and that live runs send the right requests to a stand-in provider. They do not measure frame rate on real hardware, and WebGPU has not been tested there.
 
 Not verified with credentials: live NaviGator/Tavily runs, Firebase sign-in against a real project, Google Drive round trips with a real client ID. The local server is a single-user preview, not a hosted multi-user service.
 
@@ -621,17 +658,21 @@ octopi/
 ├─ server.py                 Static server + provider bridge
 ├─ index.html                The reef (home)
 ├─ welcome.html · account.html · projects.html · about.html · landing.html
-├─ panel.html · panel.js · panel.css · panel-layout.js · unified-workspace.css
-├─ garden.html · garden.js · garden.css · garden-data.js · garden-world.js · garden-world.css · garden-preload.js
+├─ panel.html · panel.js · panel-crews.js · panel.css · panel-layout.js · unified-workspace.css
+├─ demo.html · demo.js · demo.css · demo-data.js
+├─ garden.html · garden.js · garden.css · garden-data.js · garden-scene.js · garden-world.js · garden-world.css · garden-preload.js · reef-scene.css
 ├─ workshop.html · workshop.js · workshop.css
 ├─ research-reef.js · research-store.js · agent-collections.js · agent-store.js
 ├─ project-files.js · octopi-account.js · octopi-config.js
 ├─ site-navigation.js · site-navigation.css · navigation.css · flow.css · home.css · unified-home.css
-├─ clay-agent.js · clay-grab.js · clay-tools.js · clay-contacts.js · clay-dynamics.js · clay-ocean.js · clay-texture.js · clay-interaction.css
+├─ clay-rig.js · clay-agent.js · clay-props.js · crew-looks.js · clay-lineup.js · clay-scene.js · clay-graph.js
+├─ clay-grab.js · clay-tools.js · clay-contacts.js · clay-dynamics.js · clay-ocean.js · clay-texture.js · clay-interaction.css
 ├─ fidelity.js · octopus-control.js
 ├─ music.js · water-audio.js · navigator-voice.js
-├─ src/assets/personas/      Agent portraits
-└─ assets/                   Music and imagery
+├─ src/assets/personas/      Original agent portraits
+├─ assets/                   Music, imagery and rendered octopus portraits (assets/octopi)
+├─ vendor/three/             Three.js 0.184.0 (MIT)
+└─ tests/                    Node and browser tests
 ```
 
 Cache-busting is manual: stylesheet and module URLs carry `?v=` tokens that are bumped when a file changes.

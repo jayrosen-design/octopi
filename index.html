@@ -5,23 +5,7 @@
 <title>Octopi AI · Your research reef</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="_ds/modernist-a83b81a1-a4bd-4ddd-bbb1-9f2af554e573/styles.css">
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.184.0/build/three.webgpu.js",
-    "three/tsl": "https://unpkg.com/three@0.184.0/build/three.tsl.js",
-    "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js",
-    "three/addons/exporters/OBJExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js",
-    "three/addons/exporters/GLTFExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js"
-  },
-  "integrity": {
-    "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT",
-    "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js": "sha384-4rziNxOBZKQ69i+w+f89KJ55TCYquwchVbByQwmaOeIOXdOU2PLDn3kOfXHwIJC9",
-    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js": "sha384-nbwtoZENJD3Vq+ACK0CuGQdPMuDWHkamC2KJD70EV5nfg6jQjfppKOea07YJN+N3",
-    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js": "sha384-VofkvpG6HERhFCYbsUOHeNXBCqID2nfqkQqnVzE1jc/oPcz+qJ13ADdXH08hE+cQ"
-  }
-}
-</script>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.webgpu.min.js","three/webgpu":"./vendor/three/three.webgpu.min.js","three/tsl":"./vendor/three/three.tsl.min.js","three/addons/controls/OrbitControls.js":"./vendor/three/OrbitControls.js"}}</script>
 <style>
   html,body{margin:0;height:100%;overflow:hidden;background:#0f3350;font-family:var(--font-body);color:#1e3a55}
   #stage{position:fixed;inset:0;display:block;width:100%;height:100%;cursor:grab}
@@ -126,6 +110,9 @@
   #panel .x{position:absolute;right:12px;top:10px;border:0;background:transparent;cursor:pointer;font-size:20px;color:#4a6274}
   .panel-collection{margin:10px 0 12px;padding:10px 12px;border-radius:16px;background:#e9f5f3;border:1px solid #c5e0dc}.pc-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#4a6274}.pc-head span:last-child{font-weight:700}.panel-collection ul{list-style:none;margin:6px 0 8px;padding:0;display:grid;gap:4px}.panel-collection li{font-size:12px;line-height:1.35;display:flex;gap:6px;align-items:baseline;color:#1f4d5c}.panel-collection li i{font:700 9px/1 var(--font-body);letter-spacing:.06em;text-transform:uppercase;color:#1f6d76;background:#fff;border-radius:8px;padding:3px 6px;flex:none}.panel-collection li a{color:inherit}.panel-collection .empty{font-size:12px;color:#4a6274;margin:6px 0 8px}.pc-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px}.pc-actions button{border:1px solid #588f88;border-radius:14px;background:#22696d;color:#fff;font:700 11px var(--font-body);padding:7px 11px;cursor:pointer}.pc-actions button:disabled{opacity:.5;cursor:default}.pc-actions a{color:#1f6d76;font-weight:700}
   @media (max-width:720px){.composer .seg button{padding:7px 6px;font-size:11px}.mode-opt{padding:5px 8px;font-size:11px}.doc-file{margin-left:0}}
+  /* Fingers need bigger targets; one sliding row keeps them from pushing the reef off a phone. */
+  @media (pointer:coarse){.composer .seg button,.mode-opt,.doc-file,#homeScene .chip,#homeScene .scene-tabs button,#sceneFollowButton,#start,#homeScene .scene-controls :is(button,summary){min-height:44px}.doc-file{height:auto}
+   .mode-opts,#homeScene .chips{flex-wrap:nowrap;max-width:100%;overflow-x:auto;scrollbar-width:none}.mode-opt,#homeScene .chip{flex:none;font-size:12.5px;padding:4px 13px}#homeScene .chips{justify-content:safe center}}
 
   :root { --font-body: 'Segoe UI', Arial, sans-serif; --font-heading: 'Segoe UI', Arial, sans-serif; }
   .scene-controls{position:fixed;right:28px;top:84px;display:flex;gap:6px;z-index:5}
@@ -156,13 +143,13 @@
   .octopi-brand{font:800 27px/1.1 var(--font-heading);letter-spacing:-1px;color:#174855;white-space:nowrap}.octopi-brand em{font-style:normal;color:#299fa7}
   .scene-controls{gap:5px;flex-wrap:wrap;max-width:calc(100vw - 36px);justify-content:flex-end}.scene-controls button,.workshop-link{font-size:12px;padding:9px 12px}.workshop-link{border-radius:30px;background:#dfede8;color:#235858;text-decoration:none;font-weight:700}
   #research-bubbles{position:fixed;inset:0;pointer-events:none;z-index:2}.research-orb{position:absolute;transform:translate(-50%,-50%);width:148px;border:1px solid #e1ffffa6;background:linear-gradient(145deg,#e9ffffc9,#b0e4e78c);box-shadow:inset 2px 3px 9px #ffffff9c,0 9px 30px #124e6420;border-radius:45%;padding:18px 14px;backdrop-filter:blur(6px);pointer-events:auto;color:#194e61;cursor:pointer;text-align:center;transition:scale .2s}.research-orb:hover{scale:1.08;background:#e0ffffee}.research-orb strong{display:block;font-size:12px;line-height:1.35;margin:5px 0}.research-orb small{font-size:9px;display:block}.orb-kind{font-size:8px;letter-spacing:.06em;text-transform:uppercase}.orb-resume{font-size:9px;display:block;margin-top:6px;font-weight:700}.orb-sources{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:4px 0 3px}.orb-sources:empty{display:none}.source-chip{position:relative;width:20px;height:20px;background:#fff8e6;border:1px solid #ffd27a;border-radius:50%;display:grid;place-items:center;color:#24606a;text-decoration:none;font:700 9px/1 var(--font-body);box-shadow:0 2px 6px #144b5726;overflow:hidden}.source-chip img{position:absolute;inset:2px;width:16px;height:16px;object-fit:contain;background:#fff}.source-chip:hover{scale:1.15}.research-orb.merged .orb-sources{gap:1px}.embedded-reef .ui,.embedded-reef .scene-controls,.embedded-reef #pipShow,.embedded-reef #tip{display:none!important}.embedded-reef .research-orb{width:94px;padding:11px 7px;pointer-events:none}.embedded-reef .research-orb strong{font-size:9px}.embedded-reef .orb-kind,.embedded-reef .orb-resume{display:none}.embedded-reef .source-orb{width:20px;height:20px}
-  #octopiGrid{width:min(840px,94vw);max-height:90dvh;overflow:auto;border:1px solid #cae5df;border-radius:28px;padding:28px;color:#244c58;background:#edf7f4;font-family:var(--font-body);box-shadow:0 30px 100px #082e4b50}#octopiGrid::backdrop{background:#0c3440b8;backdrop-filter:blur(6px)}.grid-header{display:flex;align-items:center;justify-content:space-between}.grid-header h2{font-size:32px;margin:8px 0}.grid-header button{background:none;border:0;font-size:28px;cursor:pointer}.grid-header .eyebrow{font-size:11px;letter-spacing:.12em}.grid-header+p{font-size:14px;color:#64858a}#gridCards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.octopus-card{background:#fff;border:1px solid #cfe1df;border-radius:20px;padding:16px 10px;cursor:pointer;color:#284f5a;text-align:center;box-shadow:0 8px 20px #18425708}.octopus-card:hover{border-color:#4f9c9a;transform:translateY(-3px)}.octopus-card img{width:100%;height:140px;object-fit:contain}.octopus-card strong,.octopus-card span,.octopus-card small{display:block}.octopus-card strong{font-size:15px;margin:10px 0 6px}.octopus-card span{font-size:11px}.octopus-card small{font-size:10px;color:#65868a;margin-top:12px}.grid-create{display:block;background:#256e77;color:white;border-radius:40px;padding:14px;text-align:center;font-weight:700;font-size:14px;text-decoration:none}
-  @media(max-width:720px){.scene-controls{top:103px;left:12px;right:12px;max-width:none;justify-content:center}.scene-controls button,.workshop-link{font-size:10px;padding:7px 9px}.hero{margin-top:90px}.research-orb{width:92px;padding:12px 6px}.research-orb strong{font-size:9px}.research-orb small,.orb-kind,.orb-resume{font-size:7px}#gridCards{grid-template-columns:repeat(2,1fr)}#octopiGrid{padding:20px}.octopus-card img{height:100px}}
+  #octopiGrid{width:min(840px,94vw);max-height:90dvh;overflow:auto;border:1px solid #cae5df;border-radius:28px;padding:28px;color:#244c58;background:#edf7f4;font-family:var(--font-body);box-shadow:0 30px 100px #082e4b50}#octopiGrid::backdrop{background:#0c3440b8;backdrop-filter:blur(6px)}.grid-header{display:flex;align-items:center;justify-content:space-between}.grid-header h2{font-size:32px;margin:8px 0}.grid-header button{background:none;border:0;font-size:28px;cursor:pointer}.grid-header .eyebrow{font-size:11px;letter-spacing:.12em}.grid-header+p{font-size:14px;color:#64858a}#gridCards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}.octopus-card{background:#fff;border:1px solid #cfe1df;border-radius:20px;padding:16px 10px;cursor:pointer;color:#284f5a;text-align:center;box-shadow:0 8px 20px #18425708}.octopus-card:hover{border-color:#4f9c9a;transform:translateY(-3px)}.octopus-slot{height:150px}.octopus-slot img{width:100%;height:100%;object-fit:contain}.octopus-card strong,.octopus-card span,.octopus-card small{display:block}.octopus-card strong{font-size:15px;margin:10px 0 6px}.octopus-card span{font-size:11px}.octopus-card small{font-size:10px;color:#65868a;margin-top:12px}.grid-create{display:block;background:#256e77;color:white;border-radius:40px;padding:14px;text-align:center;font-weight:700;font-size:14px;text-decoration:none}
+  @media(max-width:720px){.scene-controls{top:103px;left:12px;right:12px;max-width:none;justify-content:center}.scene-controls button,.workshop-link{font-size:10px;padding:7px 9px}.hero{margin-top:90px}.research-orb{width:92px;padding:12px 6px}.research-orb strong{font-size:9px}.research-orb small,.orb-kind,.orb-resume{font-size:7px}#gridCards{grid-template-columns:repeat(2,1fr)}#octopiGrid{padding:20px}.octopus-card .octopus-slot{height:110px}}
 
 
 .agent-speech{z-index:5;position:absolute;transform:translate(-50%,-100%);width:155px;max-height:200px;overflow:auto;background:#f5ecd8ed;border:1px solid #fff9;border-bottom:4px solid #bbba9b;border-radius:22px 22px 22px 5px;box-shadow:inset 2px 2px 5px #fff9,0 6px 16px #245c6026;color:#30545a;padding:11px;pointer-events:auto;font:11px/1.5 Arial,sans-serif}.agent-speech summary{cursor:pointer;font-weight:600}.agent-speech p{margin:8px 0 0}.group-clay-chat{z-index:6;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:min(400px,70vw);max-height:35vh;overflow:auto;background:#e8eedceF;border:1px solid #fff9;border-bottom:4px solid #aec1ad;border-radius:22px;padding:12px 16px;pointer-events:auto;color:#31585f;font:12px/1.6 Arial,sans-serif}.group-clay-chat summary{cursor:pointer;font-weight:700}.group-clay-chat p{padding:10px;background:#ffffff80;border-radius:13px}
 </style>
-<link rel="stylesheet" href="navigation.css?v=1"><script defer src="garden-preload.js?v=2"></script><link rel="stylesheet" href="clay-interaction.css?v=world2"><link rel="stylesheet" href="site-navigation.css?v=3"><script defer src="site-navigation.js?v=flow2"></script><link rel="stylesheet" href="unified-home.css?v=8"><link rel="stylesheet" href="garden-world.css?v=6"></head>
+<link rel="stylesheet" href="navigation.css?v=1"><script defer src="garden-preload.js?v=4"></script><link rel="stylesheet" href="clay-interaction.css?v=world2"><link rel="stylesheet" href="site-navigation.css?v=3"><script defer src="site-navigation.js?v=flow3"></script><link rel="stylesheet" href="unified-home.css?v=9"><link rel="stylesheet" href="garden-world.css?v=7"><link rel="stylesheet" href="reef-scene.css"></head>
 <body><section id="homeScene" aria-label="Your living research reef">
 <canvas id="stage" aria-label="Interactive underwater reef with four research agents. Drag to orbit or use the agent buttons."></canvas>
 
@@ -241,38 +228,41 @@
 <div class="scene-tabs hit" role="tablist" aria-label="Research panels"><button type="button" role="tab" data-panel="desk" aria-selected="true">Research desk</button><button type="button" role="tab" data-panel="chat" aria-selected="false">Octopi chat</button></div>
 <aside id="researchWorkspace" class="scene-workspace hit" hidden aria-label="Research desk"><div class="workspace-heading"><div><span>YOUR RESEARCH DESK</span><h2>One question. A whole crew.</h2></div><button id="returnToScene" type="button">← Back to the ocean</button></div><iframe id="researchWorkspaceFrame" title="Research plan, sources and report" allow="autoplay"></iframe></aside>
 <aside id="sceneChat" class="scene-chat hit" hidden aria-label="Octopi chat"><div class="chat-heading"><div><span>THE OCTOPUS PANEL</span><h2>Octopi chat</h2></div><span id="sceneRound" role="status">Waiting for evidence</span></div><div id="sceneConversation" aria-live="polite"><p class="chat-empty">Your agents think out loud here as the research runs.</p></div><form id="sceneFollow" class="scene-follow"><label for="sceneFollowup">Keep the conversation going</label><div><textarea id="sceneFollowup" rows="2" maxlength="4000" placeholder="Ask the panel a follow-up…" required></textarea><button type="submit" id="sceneFollowButton">Ask ↑</button></div></form></aside>
-<div class="scene-controls hit" aria-label="Scene controls"><button id="gridShow">My octopi</button><button id="sceneFocus" aria-pressed="false">Explore reef</button><details class="scene-menu" id="sceneMenu"><summary aria-label="Scene options"><span aria-hidden="true">⚙</span> Scene</summary><div class="scene-menu-body"><button id="bubbleToggle" aria-pressed="true">Data bubbles</button><button id="sceneMotion" aria-pressed="false">Pause motion</button><button id="sceneHome">Reset view</button><a class="workshop-link" href="workshop.html">Mold an octopus</a><span class="workshop-link" id="renderMode" role="status">Starting renderer…</span></div></details></div>
-</section><main id="homeContent"><section id="meet" class="home-introduction"><span>A LITTLE WORLD OF BIG IDEAS</span><h2>Your curiosity. Their many arms.</h2><p>Meet your research crew in the reef above. Behind them, the Garden’s teams exchange ideas and grow shared knowledge bubbles. Ask a question, follow the evidence, and shape what comes next.</p><div class="home-agent-cards"></div></section><section class="home-route-cards"><article><span>01 / EXPLORE</span><h3>A living knowledge garden</h3><p>Read the conversations floating above each pod and follow the sources behind their ideas.</p><button id="visitHomeGarden">Meet the collaborating pods ↑</button></article><article><span>02 / INVESTIGATE</span><h3>Research with your crew</h3><p>Approve a plan, gather sources, compare perspectives, and build a cited report.</p><button id="focusHomeSearch">Ask your question ↑</button></article><article><span>03 / CREATE</span><h3>Mold an Agent</h3><p>Give a clay octopus its own shape, tools, name, and research purpose.</p><a href="workshop.html">Open the workshop →</a></article></section><footer>Octopi AI · Interactive research prototype · <a href="about.html">About this experience</a></footer></main><dialog id="octopiGrid"><div class="grid-header"><div><span class="eyebrow">YOUR RESEARCH CREW</span><h2>Meet your octopi.</h2></div><button id="gridClose" aria-label="Close octopi grid">×</button></div><p>Choose a specialist, or mold a new member of your crew.</p><div id="gridCards"></div><a class="grid-create" href="workshop.html">+ Mold your own octopus</a></dialog>
+<div class="scene-controls hit" aria-label="Scene controls"><button id="gridShow">My octopi</button><button id="sceneFocus" aria-pressed="false">Explore reef</button><details class="scene-menu" id="sceneMenu"><summary aria-label="Scene options"><span aria-hidden="true">⚙</span> Scene</summary><div class="scene-menu-body"><button id="bubbleToggle" aria-pressed="true">Data bubbles</button><button id="sceneMotion" aria-pressed="false">Pause motion</button><button id="sceneHome">Reset view</button><a class="workshop-link" href="demo.html">Watch the demo</a><a class="workshop-link" href="workshop.html">Mold an octopus</a><span class="workshop-link" id="renderMode" role="status">Starting renderer…</span></div></details></div>
+</section><main id="homeContent"><section id="meet" class="home-introduction"><span>A LITTLE WORLD OF BIG IDEAS</span><h2>Your curiosity. Their many arms.</h2><p>Meet your research crew in the reef above. Behind them, the Garden’s teams exchange ideas and grow shared knowledge bubbles. Ask a question, follow the evidence, and shape what comes next.</p><div class="home-agent-cards"></div></section><section class="home-route-cards"><article><span>01 / WATCH</span><h3>See the reef do research</h3><p>Six teams of octopi discuss 43 real papers on AI research agents and build a cited answer together.</p><a href="demo.html">Play the demo →</a></article><article><span>02 / EXPLORE</span><h3>A living knowledge garden</h3><p>Read the conversations floating above each pod and follow the sources behind their ideas.</p><button id="visitHomeGarden">Meet the collaborating pods ↑</button></article><article><span>03 / INVESTIGATE</span><h3>Research with your crew</h3><p>Approve a plan, gather sources, compare perspectives, and build a cited report.</p><button id="focusHomeSearch">Ask your question ↑</button></article><article><span>04 / CREATE</span><h3>Mold an Agent</h3><p>Give a clay octopus its own shape, tools, name, and research purpose.</p><a href="workshop.html">Open the workshop →</a></article></section><footer>Octopi AI · Interactive research prototype · <a href="about.html">About this experience</a></footer></main><dialog id="octopiGrid"><div class="grid-header"><div><span class="eyebrow">YOUR RESEARCH CREW</span><h2>Meet your octopi.</h2></div><button id="gridClose" aria-label="Close octopi grid">×</button></div><p>Choose a specialist, or mold a new member of your crew.</p><div id="gridCards"></div><a class="grid-create" href="workshop.html">+ Mold your own octopus</a></dialog>
 <button id="pipShow" class="chip hit" style="position:fixed;left:28px;bottom:58px;display:none;background:rgba(255,255,255,.92)">▶ Product tour</button>
 
 
 <script type="module">
 import * as THREE from 'three';
-import {clayGrab} from './clay-grab.js?v=attached4';
-import {clayOcean} from './clay-ocean.js';
-import {makeClayAgent,loadAgents} from './clay-agent.js?swim=2';
-import {gardenWorld as mountGarden,HOME_POSITIONS} from './garden-world.js?v=3';
+import {clayGrab} from './clay-grab.js?v=attached5';
+import {clayOcean} from './clay-ocean.js?v=2';
+import {makeClayAgent,dressAgent,animateAgent,loadAgents} from './clay-agent.js?v=rig1';
+import {coarse,mergeGroup,adaptiveResolution,whileVisible} from './clay-scene.js';
+import {gardenWorld as mountGarden,HOME_POSITIONS} from './garden-world.js?v=5';
 import {agentItems,recordEvidence,contributeToPod,TYPE_LABEL} from './agent-collections.js';
 import {navigatorVoice} from './navigator-voice.js';
-import {researchReef} from './research-reef.js?v=chips1';
+import {researchReef} from './research-reef.js?v=chips2';
 import {mountMusic,setMusicScene} from './music.js?v=claypods1';
 const embedded=new URLSearchParams(location.search).has('embedded');
 if(embedded) document.body.classList.add('embedded-reef');
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { skin, armCurve, addSuckers, detailEyes, detailedProp, enrichScene, swimArm } from './fidelity.js?swim=2';
+import {LOOKS,avatar} from './crew-looks.js';
+import {lineupWhenSeen} from './clay-lineup.js';
+import { enrichScene } from './fidelity.js?v=rig1';
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const AGENTS = [
-  { id: 'strategist', name: 'Strategist', role: 'Agent · plans', color: 0x6a4c9c, x: -4.2, z: 0.6, prop: 'scroll',
+  { id: 'strategist', name: 'Strategist', role: 'Agent · plans', ...LOOKS.strategist, x: -4.2, z: 0.6,
     desc: 'Turns your question into an explicit research plan — objective, temporal scope, queries, target sources, pitfalls, report structure — that you approve, edit or regenerate before anything searches.',
     template: 'Create a research plan for [TOPIC]: objective, temporal scope, search queries, target sources and report structure.' },
-  { id: 'investigator', name: 'Investigator', role: 'Agent · gathers evidence', color: 0x1f8a96, x: -1.4, z: -1.6, prop: 'lens',
+  { id: 'investigator', name: 'Investigator', role: 'Agent · gathers evidence', ...LOOKS.investigator, x: -1.4, z: -1.6,
     desc: 'Runs a bounded ReAct loop: think, search the web, read a source, evaluate — repeating within a step budget. It collects evidence; it never writes the report.',
     template: 'Create a deep research evidence map on [TOPIC]. Prioritize peer-reviewed studies, systematic reviews and government reports.' },
-  { id: 'synthesizer', name: 'Synthesizer', role: 'Agent · writes', color: 0xb3396a, x: 1.6, z: -1.4, prop: 'book',
+  { id: 'synthesizer', name: 'Synthesizer', role: 'Agent · writes', ...LOOKS.synthesizer, x: 1.6, z: -1.4,
     desc: 'Writes the cited Markdown report from the question, the approved plan and the gathered sources only — under the plan\u2019s exact section headers.',
     template: 'Conduct a focused literature review on [TOPIC] and synthesize findings into a cited report with sections for consensus, disputes and gaps.' },
-  { id: 'reviewer', name: 'Reviewer', role: 'Agent · validates', color: 0x2f7a45, x: 4.4, z: 0.7, prop: 'check',
+  { id: 'reviewer', name: 'Reviewer', role: 'Agent · validates', ...LOOKS.reviewer, x: 5, z: 0.7,
     desc: 'Every citation link is checked against the evidence pool and stripped if it was never gathered; the Reviewer polishes the draft and proposes three follow-up research prompts.',
     template: 'Research whether [FINDING] has been replicated or challenged, and flag which claims lack sources.' },
 ];
@@ -283,7 +273,7 @@ const canvas = document.getElementById('stage');
 const renderer = new THREE.WebGPURenderer({ canvas, antialias: true, alpha: false });
 await renderer.init();
 { const badge = document.getElementById('renderMode'); if (badge) badge.textContent = renderer.backend.isWebGPUBackend ? 'WebGPU reef' : 'WebGL 2 reef'; }
-renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 720 ? 1.25 : 1.75));
+const adaptResolution = adaptiveResolution(renderer);
 renderer.setClearColor(0x2a7f9a);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -305,6 +295,7 @@ controls.enablePan = true; controls.enableZoom = true; controls.screenSpacePanni
 controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
 controls.minDistance = 6; controls.maxDistance = embedded ? 22 : 32;
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+if (!embedded) camera.position.set(0, 5.8, innerWidth / innerHeight < .9 ? 15.5 : 17.5);
 const HOME = { pos: camera.position.clone(), target: new THREE.Vector3(0, 1.1, -2.5) };
 // H = print the current camera so it can be hard-coded as the new default; Shift+H = reset to home
 addEventListener('keydown', e => {
@@ -326,7 +317,7 @@ controls.minAzimuthAngle = -1.2; controls.maxAzimuthAngle = 1.2;
 scene.add(new THREE.HemisphereLight(0xbfe6ee, 0x0f3350, 0.65));
 const sun = new THREE.DirectionalLight(0xffffff, 2.2);
 sun.position.set(4, 9, 5); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.camera.left = -10; sun.shadow.camera.right = 10; sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
+sun.shadow.mapSize.setScalar(coarse ? 1024 : 2048); sun.shadow.camera.left = -10; sun.shadow.camera.right = 10; sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
 sun.shadow.radius = 6; sun.shadow.bias = -0.0005;
 scene.add(sun);
 const caustic = new THREE.SpotLight(0xdff7ff, 40, 30, 0.6, 0.8, 1.2);
@@ -337,14 +328,14 @@ caustic.position.set(-3, 10, 2); scene.add(caustic);
 const ClayMaterial = THREE.MeshStandardNodeMaterial || THREE.MeshStandardMaterial;
 const clay = (hex, extra = {}) => new ClayMaterial({ color: hex, roughness: 0.78, metalness: 0, flatShading: false, ...extra });
 const M = {
-  sand: clay(0xf3ead6), sandDark: clay(0xd9ccb0), rock: clay(0x8fc7d6), rockLight: clay(0xbfe3ec),
+  sand: clay(0xe2d3b0), sandDark: clay(0xc9b78f), rock: clay(0x8fc7d6), rockLight: clay(0xbfe3ec),
   coralPink: clay(0xf3a9b8), coralMint: clay(0x9fd9c9), coralLilac: clay(0xc7b6e6), coralPeach: clay(0xf7c9a0), coralGreen: clay(0xa9d68a),
   eyeWhite: clay(0xfdfdfd, { roughness: 0.5 }), eyeBlack: clay(0x1a1a1a, { roughness: 0.35 }), paper: clay(0xf1e6c8), ink: clay(0x2b4a5f),
 };
 
 // ---------- sand floor ----------
 {
-  const g = new THREE.PlaneGeometry(40, 40, 120, 120);
+  const g = new THREE.PlaneGeometry(40, 40, 80, 80);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);
@@ -355,7 +346,7 @@ const M = {
   scene.add(floor);
   // gentle teal shelf behind (like the clay backdrop)
   // low dunes instead of a platform
-  for (let i = 0; i < 7; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(2.2 + Math.random() * 1.6, 32, 20), M.sandDark); d.scale.set(1.6, 0.22, 1); d.position.set(-9 + i * 3.1 + (Math.random() - 0.5), -0.35, -5.5 - Math.random() * 2); d.receiveShadow = true; scene.add(d); }
+  for (let i = 0; i < 7; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(2.2 + Math.random() * 1.6, 24, 12), M.sandDark); d.scale.set(1.6, 0.22, 1); d.position.set(-9 + i * 3.1 + (Math.random() - 0.5), -0.35, -5.5 - Math.random() * 2); d.receiveShadow = true; scene.add(d); }
 }
 
 // ---------- coral & rocks ----------
@@ -369,17 +360,17 @@ function tubeCoral(x, z, mat, n = 5, h = 0.9) {
   const g = new THREE.Group(); g.position.set(x, 0, z);
   for (let i = 0; i < n; i++) {
     const hh = h * (0.5 + Math.random() * 0.7), r = 0.12 + Math.random() * 0.08;
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r, hh, 20, 1, true), mat);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(r * 1.15, r, hh, 14, 4, true), mat);
     t.position.set((Math.random() - 0.5) * 0.7, hh / 2, (Math.random() - 0.5) * 0.7);
     t.rotation.set((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4);
     t.castShadow = true; g.add(t);
-    const cap = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.28, 12, 24), mat);
+    const cap = new THREE.Mesh(new THREE.TorusGeometry(r * 1.05, r * 0.28, 6, 16), mat);
     cap.position.set(0,hh/2,0); cap.rotateX(Math.PI / 2); t.add(cap);
   }
-  decor.add(g); return g;
+  decor.add(mergeGroup(g)); return g;
 }
 function brainCoral(x,z,s,mat) {
-  const geometry=new THREE.SphereGeometry(s,64,40,0,Math.PI*2,0,Math.PI/2);
+  const geometry=new THREE.SphereGeometry(s,48,20,0,Math.PI*2,0,Math.PI/2);
   const p=geometry.attributes.position;
   for(let i=0;i<p.count;i++) {
     const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
@@ -395,36 +386,21 @@ function anemone(x, z, mat, n = 12) {
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.35, 24), mat); body.position.y = 0.17; body.castShadow = true; g.add(body);
   for (let i = 0; i < n; i++) {
     const a = (i / n) * Math.PI * 2;
-    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.45, 4, 10), mat);
-    t.position.set(Math.cos(a) * 0.2, 0.55, Math.sin(a) * 0.2); t.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); t.userData.sway = a; g.add(t);
+    const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.45, 2, 7), mat);
+    t.position.set(Math.cos(a) * 0.2, 0.55, Math.sin(a) * 0.2); t.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); g.add(t);
   }
-  decor.add(g); return g;
+  decor.add(mergeGroup(g)); return g;
 }
 rock(-8.2, 1.6, 1.1); rock(8.2, 1.8, 1.0); rock(-6.4, -1.4, 1.5, M.rockLight); rock(6.6, -1.6, 1.4, M.rockLight); rock(0.2, -5.2, 1.25, M.rockLight); rock(-2.6, -4.6, 1.2); rock(3.1, -4.4, 1.0);
 tubeCoral(-6.4, 3.4, M.coralPink, 6, 1.1); tubeCoral(6.4, 3.4, M.coralMint, 6, 1.0); tubeCoral(-6.9, 0.2, M.coralLilac, 4, 0.7); tubeCoral(6.9, 0.3, M.coralPeach, 4, 0.8);
 brainCoral(-4.0, -3.4, 1.1, M.coralMint); brainCoral(4.3, -3.0, 0.9, M.coralPink); brainCoral(-6.2, 4.4, 0.6, M.coralLilac);
 anemone(-7.4, 2.9, M.coralPink); anemone(7.4, 2.8, M.coralPeach); anemone(-4.6, -0.9, M.coralLilac); anemone(4.9, -0.6, M.coralGreen);
 
-// ---------- tapered tube (soft, round limbs) ----------
-function taperedTube(curve, segs, r0, r1, radial) {
-  const frames = curve.computeFrenetFrames(segs, false);
-  const pos = [], norm = [], idx = [], uv = [];
-  for (let i = 0; i <= segs; i++) {
-    const u = i / segs, p = curve.getPointAt(u);
-    const r = r0 + (r1 - r0) * (1 - Math.pow(1 - u, 1.6)); // fat at the root, thin at the tip
-    const N = frames.normals[i], B = frames.binormals[i];
-    for (let j = 0; j <= radial; j++) {
-      const v = (j / radial) * Math.PI * 2, cx = -r * Math.cos(v), cy = r * Math.sin(v);
-      const n = new THREE.Vector3(cx * N.x + cy * B.x, cx * N.y + cy * B.y, cx * N.z + cy * B.z);
-      uv.push(j / radial, u); pos.push(p.x + n.x, p.y + n.y, p.z + n.z); n.normalize(); norm.push(n.x, n.y, n.z);
-    }
-  }
-  for (let i = 0; i < segs; i++) for (let j = 0; j < radial; j++) { const a = i * (radial + 1) + j, b = a + radial + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
-}
-
 // ---------- octopus ----------
 const pickables = [];
+// Portrait screens get a tighter, staggered crew so each octopus is larger.
+const portrait = !embedded && innerWidth / innerHeight < .9, REEF = portrait ? { x: 3.5, near: 2.3, far: -3.1 } : { x: 5.3, near: 1.5, far: -2.7 };
+if (portrait) AGENTS.forEach((a, i) => { a.x *= .6; a.z += i % 3 ? -.9 : 1; });
 function octopus(a) { const g=makeClayAgent(a);scene.add(g);pickables.push(g);return g; }
 const customAgents=loadAgents().map((a,i)=>({...a,x:-4.5+i*3,z:-4.3}));
 const octos = [...AGENTS,...customAgents].map(octopus);
@@ -438,15 +414,15 @@ if (octos.length > 1) {
 const voice=!embedded?navigatorVoice({after:document.getElementById('mute')}):null;
 // The front crew starts with a knowledge bubble of its own: the plan, the evidence pool, the review notes
 // and any research you have saved on this device.
-const CREW={id:'crew',name:'Your Research Crew',mode:'RESEARCHING',color:'#5aa9e6',x:0,z:-1.2,decor:false,graphY:5.05,shellRadius:1.4,keepsSavedResearch:true,members:octos.slice(0,4),
+const CREW={id:'crew',name:'Your Research Crew',mode:'RESEARCHING',color:'#5aa9e6',x:0,z:-1.2,decor:false,graphY:4.75,shellRadius:1.2,keepsSavedResearch:true,members:octos.slice(0,4),
   topic:'How should a research crew plan, gather, synthesize and review evidence together?',
   brief:'Your four agents keep one shared bubble: the approved plan, the evidence they gather, the cited synthesis and the review notes. Saved research on this device is retained here too.',
   ideas:['Approved research plan','Evidence pool','Cited synthesis','Review & follow-ups'],
   sourceNote:'The plan you approve before anything searches: objective, temporal scope, queries, target sources and report structure.',
   reference:{title:'Deep Research: plan, gather, synthesize, review',publisher:'Octopi AI',url:location.origin+location.pathname.replace(/[^/]*$/,'')+'about.html',sourceType:'Project documentation',note:'How this crew works: an approved plan, a bounded evidence loop, a synthesis written only from gathered sources, and a review that strips unverified citations.'},
   talk:[['Strategist · Agent · plans','I turn your question into an explicit plan: objective, scope, queries and report structure. Nothing searches until you approve it.'],['Investigator · Agent · gathers evidence','I think, search, read and evaluate inside a step budget. Everything I keep goes into our shared evidence pool with its source attached.'],['Synthesizer · Agent · writes','I write only from the approved plan and the gathered sources, under the plan’s exact headers, so every claim can be traced.'],['Reviewer · Agent · validates','I check each citation against the evidence pool, strip what was never gathered, and propose three follow-up questions.']]};
-const gardenWorld=!embedded?mountGarden({scene,camera,controls,canvas,host:document.getElementById('homeScene'),voice,positions:HOME_POSITIONS,compact:true,collapsed:true,teams:[CREW],onResearch:()=>openHomeResearch('research')}):null;
-const clayInteraction=clayGrab({scene,camera,controls,canvas,objects:[...octos,...decor.children,...octos.flatMap(a=>a.userData.tentacles.map(arm=>arm.userData.heldTool).filter(Boolean)),...(gardenWorld?.grabObjects||[])],bounds:gardenWorld?16:7,floor:0,
+const gardenWorld=!embedded?mountGarden({scene,camera,controls,canvas,host:document.getElementById('homeScene'),voice,positions:HOME_POSITIONS,compact:true,collapsed:true,obstacles:[document.querySelector('#homeScene .scene-controls')],teams:[CREW],onResearch:()=>openHomeResearch('research')}):null;
+const clayInteraction=clayGrab({scene,camera,controls,canvas,objects:[...octos,...decor.children,...octos.flatMap(a=>a.userData.tentacles.map(arm=>arm.userData.heldTool).filter(Boolean)),...(gardenWorld?.grabObjects||[])],bounds:gardenWorld?16:7,floor:0,scrolls:!embedded,
   onTap:o=>{if(gardenWorld?.onTap(o))return;if(o.userData.agent)select(o.userData.agent);},onDrop:o=>gardenWorld?.onDrop(o),onPickup:()=>gardenWorld?.onPickup(),status:text=>gardenWorld?.report(text)});
 gardenWorld?.setGrab(clayInteraction);
 const dataReef=researchReef(scene,camera,octos,embedded);
@@ -456,25 +432,24 @@ const ocean = !embedded ? clayOcean(scene) : null;
 if (ocean) { renderer.setClearColor(0x031c36); scene.fog = new THREE.FogExp2(0x08304b, .012); scene.environmentIntensity = .22; }
 else scene.fog=new THREE.Fog(0x23677d,22,60);
 // ---------- bubbles ----------
-const bubbleGeo = new THREE.SphereGeometry(0.06, 16, 12);
-const bubbleMat = new THREE.MeshPhysicalMaterial({ color: 0xc7efff, transparent: true, opacity: 0.25, roughness: 0.06, metalness: .15, clearcoat: 1, depthWrite: false });
-const bubbles = [];
-for (let i = 0; i < 70; i++) { const b = new THREE.Mesh(bubbleGeo, bubbleMat); b.position.set((Math.random() - 0.5) * 18, Math.random() * 8, (Math.random() - 0.5) * 10 - 1); b.scale.setScalar(0.4 + Math.random() * 1.4); b.userData.v = 0.3 + Math.random() * 0.6; scene.add(b); bubbles.push(b); }
+const bubbles = Array.from({ length: 70 }, () => ({ x: (Math.random() - 0.5) * 18, y: Math.random() * 8, z: (Math.random() - 0.5) * 10 - 1, size: 0.4 + Math.random() * 1.4, v: 0.3 + Math.random() * 0.6 }));
+const bubbleMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 10, 7), new THREE.MeshStandardMaterial({ color: 0xc7efff, transparent: true, opacity: 0.3, roughness: 0.06, metalness: .15, depthWrite: false }), bubbles.length), bubbleSeat = new THREE.Object3D();
+bubbleMesh.frustumCulled = false; scene.add(bubbleMesh);
 
 // ---------- modes ----------
 const MODES = {
   research: { h1: 'What should we research?', sub: 'Drag to look around. Tap an octopus to meet the agent. Specialized agents plan, investigate, synthesize and review — you stay in control.', ph: 'e.g. Compare evidence-based strategies for 4th-grade reading fluency since 2020.', meta: 'Live web sources · approve your plan first', cta: 'Start research', label: 'Research question', agents: AGENTS },
   experts: { h1: 'Who should weigh in?', sub: 'Pick one expert, or convene a panel of 2–4. Experts answer in parallel, react to each other for three more rounds, then a moderator synthesizes.', ph: 'e.g. Could a 3rd-grade teacher realistically pilot an AR reading tool next semester?', meta: '<b>Education</b> panel · 4 rounds + moderator', cta: 'Ask the panel', label: 'Question for the expert panel', agents: [
-    { id: 'researcher', name: 'Researcher', role: 'Expert · evidence', color: 0x2f7a45, desc: 'Weighs study quality, replication and what the evidence does not say. Answers carry a confidence level plus evidence-used and missing-evidence notes.', template: 'From a research-evidence standpoint, how strong is the case for [TOPIC]?' },
-    { id: 'teacher', name: 'School Teacher', role: 'Expert · classroom', color: 0xe08a3c, desc: 'Reality-checks ideas against prep time, materials, classroom management and the students actually in the room.', template: 'What would it take to run [TOPIC] in a real K-12 classroom next semester?' },
-    { id: 'idesigner', name: 'Instructional Designer', role: 'Expert · learning design', color: 0xd0628a, desc: 'Turns findings into sequencing, activities, assessment and accessibility decisions.', template: 'Design a learning activity around [TOPIC] with a built-in comprehension check.' },
-    { id: 'leader', name: 'Education Leader', role: 'Expert · strategy', color: 0x4d5f7a, desc: 'Thinks in pilots, policy, budget and buy-in — and what to approve before scaling.', template: 'Should our college pilot [TOPIC]? Outline risks, resources and decision criteria.' },
+    { id: 'researcher', name: 'Researcher', role: 'Expert · evidence', ...LOOKS.researcher, desc: 'Weighs study quality, replication and what the evidence does not say. Answers carry a confidence level plus evidence-used and missing-evidence notes.', template: 'From a research-evidence standpoint, how strong is the case for [TOPIC]?' },
+    { id: 'teacher', name: 'School Teacher', role: 'Expert · classroom', ...LOOKS.teacher, desc: 'Reality-checks ideas against prep time, materials, classroom management and the students actually in the room.', template: 'What would it take to run [TOPIC] in a real K-12 classroom next semester?' },
+    { id: 'idesigner', name: 'Instructional Designer', role: 'Expert · learning design', ...LOOKS.idesigner, desc: 'Turns findings into sequencing, activities, assessment and accessibility decisions.', template: 'Design a learning activity around [TOPIC] with a built-in comprehension check.' },
+    { id: 'leader', name: 'Education Leader', role: 'Expert · strategy', ...LOOKS.leader, desc: 'Thinks in pilots, policy, budget and buy-in — and what to approve before scaling.', template: 'Should our college pilot [TOPIC]? Outline risks, resources and decision criteria.' },
   ] },
-  documents: { h1: 'What are we writing?', sub: 'A Lead Editor plus specialists — Copy Editor, Fact Checker, Audience & Accessibility, Video & Media — collaborate through four workflows. Suggestions arrive as cards; nothing changes until you apply.', ph: 'Paste a draft, or describe the brief: press release for regional education press, ~450 words…', meta: '<b>Editorial Pipeline</b> · Lead Editor + 3 specialists', cta: 'Open the editor', label: 'Draft or writing brief', agents: [
-    { id: 'lead', name: 'Lead Editor', role: 'Editorial · synthesizes', color: 0x1f8a96, desc: 'Always present. Combines every specialist\u2019s feedback into one primary suggestion card and resolves conflicts in Roundtable mode.', template: 'Brief: [DOCUMENT TYPE] for [AUDIENCE], tone [TONE], about [LENGTH] words. Method: Guided Co-Write.' },
-    { id: 'copy', name: 'Copy Editor', role: 'Editorial · clarity', color: 0x6a4c9c, desc: 'Grammar, concision, consistency and voice — never facts.', template: 'Copyedit this draft for grammar, concision and consistency. Do not change facts.' },
-    { id: 'fact', name: 'Fact Checker', role: 'Editorial · verification', color: 0x2f7a45, desc: 'Flags claims that need sources, overstated mechanisms and names or numbers to verify before release.', template: 'Identify statements in this draft that require verification or sources.' },
-    { id: 'a11y', name: 'Audience & Accessibility', role: 'Editorial · plain language', color: 0xd4566f, desc: 'Reading level, plain language, alt-text and whether the intended audience will actually follow it.', template: 'Review this for plain language and accessibility at an accessible reading level.' },
+  documents: { h1: 'What are we writing?', sub: 'A Lead Editor, a Copy Editor, a Fact Checker and an accessibility reader work through your text in one of four ways. You get their notes and an edited version. Your original stays as it was.', ph: 'Paste a draft, or describe the brief: press release for regional education press, ~450 words…', meta: '<b>Editorial Pipeline</b> · Lead Editor + 3 specialists', cta: 'Open the editor', label: 'Draft or writing brief', agents: [
+    { id: 'lead', name: 'Lead Editor', role: 'Editorial · synthesizes', ...LOOKS.lead, desc: 'Always present. Weighs every specialist\u2019s notes, settles disagreements and writes the edited version.', template: 'Brief: [DOCUMENT TYPE] for [AUDIENCE], tone [TONE], about [LENGTH] words. Method: Guided Co-Write.' },
+    { id: 'copy', name: 'Copy Editor', role: 'Editorial · clarity', ...LOOKS.copy, desc: 'Grammar, concision, consistency and voice — never facts.', template: 'Copyedit this draft for grammar, concision and consistency. Do not change facts.' },
+    { id: 'fact', name: 'Fact Checker', role: 'Editorial · verification', ...LOOKS.fact, desc: 'Flags claims that need sources, overstated mechanisms and names or numbers to verify before release.', template: 'Identify statements in this draft that require verification or sources.' },
+    { id: 'a11y', name: 'Audience & Accessibility', role: 'Editorial · plain language', ...LOOKS.a11y, desc: 'Reading level, plain language, alt-text and whether the intended audience will actually follow it.', template: 'Review this for plain language and accessibility at an accessible reading level.' },
   ] },
 };
 let modeId = 'research';
@@ -504,9 +479,9 @@ const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); let hovered 
 const tip = document.getElementById('tip'), panel = document.getElementById('panel');
 const q = document.getElementById('q');
 let pointer = { x: 0, y: 0, moved: false, down: null };
-canvas.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; ndc.set(((e.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth)*2-1,1-((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)*2); pointer.moved = true; });
+canvas.addEventListener('pointermove', e => { pointer.x = e.clientX; pointer.y = e.clientY; ndc.set(((e.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth)*2-1,1-((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)*2); pointer.moved = pointer.seen = true; });
 canvas.addEventListener('pointerdown', e => { pointer.down = { x: e.clientX, y: e.clientY }; ndc.set(((e.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth)*2-1,1-((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)*2); pointer.moved = true; });
-canvas.addEventListener('pointerleave', () => { hovered = null; tip.classList.remove('show'); canvas.classList.remove('hot'); });
+canvas.addEventListener('pointerleave', () => { hovered = null; pointer.seen = false; tip.classList.remove('show'); canvas.classList.remove('hot'); });
 canvas.addEventListener('pointercancel', () => { pointer.down = null; });
 canvas.addEventListener('pointerup', e => { if (!pointer.down) return; const d = Math.hypot(e.clientX - pointer.down.x, e.clientY - pointer.down.y); pointer.down = null; if (d < 6) { ndc.set(((e.clientX-canvas.getBoundingClientRect().left)/canvas.clientWidth)*2-1,1-((e.clientY-canvas.getBoundingClientRect().top)/canvas.clientHeight)*2); ray.setFromCamera(ndc, camera); const hit=ray.intersectObjects(pickables,true)[0]; if(hit?.object.userData.root) select(hit.object.userData.root.userData.agent); } });
 document.getElementById('close').onclick = () => { selected = null; panel.classList.remove('show'); syncChips(); };
@@ -520,7 +495,9 @@ document.getElementById('start').onclick = () => {
   else sessionStorage.removeItem('panel-expert-size');
   if (modeId === 'documents') sessionStorage.setItem('panel-doc-method', docMethod);
   else sessionStorage.removeItem('panel-doc-method');
-  openHomeResearch(modeId === 'research' ? 'research' : 'chat');
+  if (selected && !selected.id.startsWith('custom-')) sessionStorage.setItem('panel-lead', selected.id);
+  else sessionStorage.removeItem('panel-lead');
+  openHomeResearch(modeId === 'research' ? 'research' : 'chat', true);
 };
 
 function select(a) {
@@ -588,7 +565,7 @@ function setMode(id, silent) {
   document.getElementById('ctaText').textContent = m.cta;
   syncModeMeta();
   selected = null; panel.classList.remove('show');
-  octos.forEach((o, i) => { const a = i<4?m.agents[i]:customAgents[i-4]; o.userData.agent = a; o.userData.mat.color.set(a.color); o.userData.suck.color.copy(new THREE.Color(a.color).lerp(new THREE.Color(0xffffff), 0.35)); o.userData.hover = 1; });
+  octos.forEach((o, i) => { const a = i<4?m.agents[i]:customAgents[i-4]; dressAgent(o, a); o.userData.hover = 1; });
   buildChips([...m.agents,...customAgents]);
   hero.classList.remove('swap'); void hero.offsetWidth; hero.classList.add('swap');
   if (!silent) blip(520 + (id === 'experts' ? 120 : id === 'documents' ? 240 : 0), 0.2, 'triangle', 0.08);
@@ -650,13 +627,14 @@ document.getElementById('tourPause').onclick = e => { tourPaused = !tourPaused; 
 pip.addEventListener('pointerenter', () => { pip._hover = true; }); pip.addEventListener('pointerleave', () => { pip._hover = false; });
 document.getElementById('pipX').onclick = () => { pip.classList.add('hide'); pipShow.style.display = 'inline-flex'; for (const o of octos) o.userData.spot = 0; };
 pipShow.onclick = () => { pip.classList.remove('hide'); pipShow.style.display = 'none'; showStep(tourI < 0 ? 0 : tourI); };
-showStep(0); document.getElementById('tourPause').textContent = '▶'; document.getElementById('tourPause').title = 'Play'; requestAnimationFrame(tourTick);
+// The tour card is hidden by the current layout, so its artwork and timer only start when it is shown.
+if (pip.offsetParent) { showStep(0); document.getElementById('tourPause').textContent = '▶'; document.getElementById('tourPause').title = 'Play'; requestAnimationFrame(tourTick); }
 
 // ---------- resize / loop ----------
 let lastW = 0, lastH = 0;
 function resize() { const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight; if (!w || !h || (w === lastW && h === lastH)) return; lastW = w; lastH = h; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = Math.min(70, w / h < 1.5 ? 34 * (1.5 / (w / h)) : 34); frameBetweenPanels(); camera.updateProjectionMatrix(); }
 // Aim the picture at the open water: between the docked desk and chat on wide screens, and above the
-// composer on portrait phones, where the crew would otherwise sit under the form.
+// composer everywhere else, where the crew would otherwise sit under the form.
 function frameBetweenPanels() {
   const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
   let x = 0, y = 0;
@@ -664,21 +642,19 @@ function frameBetweenPanels() {
     const desk = document.getElementById('researchWorkspace').getBoundingClientRect(), chat = document.getElementById('sceneChat').getBoundingClientRect(), frame = canvas.getBoundingClientRect();
     x = Math.round(w / 2 - (((desk.right + chat.left) / 2) - frame.left));
   }
-  if (w / h < 1 && !embedded) y = Math.round(h * (document.body.classList.contains('workspace-open') ? .22 : .1));
+  if (!embedded) y = Math.round(h * (w / h < 1 ? (document.body.classList.contains('workspace-open') ? .22 : .15) : document.body.classList.contains('workspace-open') ? 0 : .1));
   if (!x && !y) { if (camera.view) camera.clearViewOffset(); return; }
   camera.setViewOffset(w, h, x, y, w, h);
 }
 addEventListener('resize', resize); new ResizeObserver(resize).observe(canvas); resize();
 
-const tmp = new THREE.Vector3();
-let lastFrame = performance.now(), sceneTime = 0, motionPaused = false, lastArmTime = -1;
+const gaze = new THREE.Vector3();
+let lastFrame = performance.now(), sceneTime = 0, motionPaused = reducedMotion;
 function tick(now = performance.now()) {
-  const dt = Math.min(Math.max((now - lastFrame) / 1000, 0), .05); lastFrame = now;clayInteraction.update(dt);
+  const dt = Math.min(Math.max((now - lastFrame) / 1000, 0), .05); adaptResolution((now - lastFrame) / 1000); lastFrame = now;clayInteraction.update(dt);
   if (!document.hidden && !motionPaused) sceneTime += dt;
   const t = sceneTime, step = motionPaused ? 0 : dt * 60;
   reef.update(t);
-  const bendArms = t - lastArmTime >= 1 / 30 || lastArmTime < 0;
-  if (bendArms) lastArmTime = t;
   resize();
   gardenWorld?.update(t, dt);
   controls.update();
@@ -715,41 +691,40 @@ function tick(now = performance.now()) {
           tx += dx / distance * push; tz += dz / distance * push;
         }
       }
-      tx = THREE.MathUtils.clamp(tx, -5.3, 5.3);
-      tz = THREE.MathUtils.clamp(tz, -2.7, 1.5);
+      tx = THREE.MathUtils.clamp(tx, -REEF.x, REEF.x);
+      tz = THREE.MathUtils.clamp(tz, REEF.far, REEF.near);
     }
     const vx = (tx - o.position.x) * (1 - Math.exp(-3.08 * dt)) * Math.min(1, step), vz = (tz - o.position.z) * (1 - Math.exp(-3.08 * dt)) * Math.min(1, step);
     o.position.x += vx; o.position.z += vz;
     let mateX = 0, mateZ = 0, mates = 0;
     for (const other of octos) { if (other === o) continue; mateX += other.position.x; mateZ += other.position.z; mates++; }
-    const faceGroup = mates ? Math.atan2(mateX / mates - o.position.x, mateZ / mates - o.position.z) : 0;
+    // Turned towards each other, but always open to the visitor.
+    const gx1 = mates ? mateX / mates - o.position.x : 0, gz1 = mates ? mateZ / mates - o.position.z : 0, cx = camera.position.x * .5 - o.position.x, cz = camera.position.z - o.position.z, gl = Math.hypot(gx1, gz1) || 1, cl = Math.hypot(cx, cz) || 1;
+    const faceGroup = Math.atan2(gx1 / gl * .75 + cx / cl, gz1 / gl * .75 + cz / cl);
     const glance = Math.sin(t * .48 + s0) * .28 + Math.sin(t * 1.05 + s0 * 1.6) * .12;
     const faceViewer = Math.atan2(-o.position.x, 2.5 - o.position.z);
     const want = (gatherOn ? faceGroup * .7 + faceViewer * .3 : faceGroup) + glance;
     let d = want - o.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); o.rotation.y += d * (1 - Math.exp(-4.2 * dt)) * Math.min(1, step);
     const target = (hovered === o || (selected && selected === o.userData.agent) || o.userData.spot) ? 1 : 0;
     o.userData.hover += (target - o.userData.hover) * (1 - Math.exp(-7.67 * dt));
-    const h = o.userData.hover, s = o.userData.seed;
-    o.userData.body.position.y = .42 + (Math.sin(t * .8 + s) * .20 + Math.sin(t * 1.7 + s) * .055) * (1 - gk * .75) + h * .12;
-    o.userData.body.rotation.z = Math.sin(t * .9 + s) * .055 * (1 - gk);
-    o.userData.body.rotation.x = Math.sin(t * 1.1 + s) * .045 * (1 - gk);
-    o.userData.body.scale.setScalar(1 + h * 0.08);
-    o.userData.body.rotation.y = Math.sin(t * 0.5 + s) * 0.08 + h * Math.sin(t * 3) * 0.05;
-    // look at camera slightly
-    tmp.copy(camera.position); o.worldToLocal(tmp); o.userData.eyes.rotation.y = THREE.MathUtils.clamp(Math.atan2(tmp.x, tmp.z) * 0.12,-.16,.16); o.userData.eyes.rotation.x = THREE.MathUtils.clamp(-Math.atan2(tmp.y - 1.2, tmp.z) * 0.08,-.1,.1);
-    o.userData.tentacles.forEach((tg, arm) => {
-      tg.rotation.y = Math.sin(t * 1.25 + arm * .8 + s) * (.06 + (1-gk) * .05);
-      if(bendArms) swimArm(tg, t, arm * .8 + s, 1-gk);
-    });
-    const pulse=Math.pow(Math.max(0,Math.sin(t*2.1+s)),3);o.userData.body.scale.set(1-pulse*.055,1+pulse*.08,1-pulse*.055);
-    o.userData.body.position.y += Math.abs(Math.sin(t * 2.2 + s)) * 0.08 * (1 - gk) * Math.min(1, Math.hypot(vx, vz) * 4); // swim bob while travelling
+    const h = o.userData.hover, s = o.userData.seed, body = o.userData.body;
+    body.position.y = .42 + (Math.sin(t * .8 + s) * .20 + Math.sin(t * 1.7 + s) * .055) * (1 - gk * .75) + h * .12 + Math.abs(Math.sin(t * 2.2 + s)) * 0.08 * (1 - gk) * Math.min(1, Math.hypot(vx, vz) * 4);
+    body.rotation.set(Math.sin(t * 1.1 + s) * .045 * (1 - gk), Math.sin(t * 0.5 + s) * 0.08 + h * Math.sin(t * 3) * 0.05, Math.sin(t * .9 + s) * .055 * (1 - gk));
+    const pulse = Math.pow(Math.max(0, Math.sin(t * 2.1 + s)), 3), grow = 1 + h * .06; body.scale.set((1 - pulse * .055) * grow, (1 + pulse * .08) * grow, (1 - pulse * .055) * grow);
+    o.userData.clay.glow += (h * .35 - o.userData.clay.glow) * .1;
   });
-  decor.traverse(m => { if (m.userData.sway !== undefined) m.rotation.z = -Math.cos(m.userData.sway) * 0.6 + Math.sin(t * 1.4 + m.userData.sway * 3) * 0.12; });
-  for (const b of bubbles) { b.position.y += b.userData.v * dt * Math.min(1, step); b.position.x += Math.sin(t * 2 + b.position.y) * 0.12 * dt * Math.min(1, step); if (b.position.y > 8.5) { b.position.y = -0.2; b.position.x = (Math.random() - 0.5) * 18; } }
+  // Everyone watches whoever is speaking; otherwise their eyes follow your pointer.
+  const speaker = octos.find(o => o.userData.talkUntil > now) || (CREW.talking ? CREW.voice : null);
+  octos.forEach(o => {
+    const speaking = o === speaker, gk = o.userData.gather;
+    if (speaker && !speaking) gaze.copy(speaker.position).setY(speaker.position.y + 1.6); else if (pointer.seen && !speaking) gaze.copy(ray.ray.direction).multiplyScalar(camera.position.distanceTo(o.position) * .72).add(ray.ray.origin); else gaze.copy(camera.position);
+    animateAgent(o, t, motionPaused ? 0 : dt, { activity: 1 - gk, sway: .06 + (1 - gk) * .05, lookAt: gaze, talking: speaking });
+  });
+  for (let i = 0; i < bubbles.length; i++) { const b = bubbles[i], move = dt * Math.min(1, step); b.y += b.v * move; b.x += Math.sin(t * 2 + b.y) * .12 * move; if (b.y > 8.5) { b.y = -.2; b.x = (Math.random() - .5) * 18; } bubbleSeat.position.set(b.x, b.y, b.z); bubbleSeat.scale.setScalar(b.size); bubbleSeat.updateMatrix(); bubbleMesh.setMatrixAt(i, bubbleSeat.matrix); }
+  bubbleMesh.instanceMatrix.needsUpdate = true;
   caustic.position.x = Math.sin(t * 0.3) * 3; caustic.position.z = Math.cos(t * 0.23) * 2 + 1;
   dataReef.update(t); ocean?.update(t);
   renderer.render(scene, camera);
-  requestAnimationFrame(tick);
 }
 document.querySelectorAll('.hit').forEach(el=>el.addEventListener('pointerenter',()=>{ hovered=null; pointer.moved=false; tip.classList.remove('show');canvas.classList.remove('hot');}));
 document.getElementById('sceneFocus').onclick = e => {
@@ -771,8 +746,11 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('The 3D 
 document.getElementById('bubbleToggle').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',String(on));dataReef.setVisible(on);};
 const grid=document.getElementById('octopiGrid');
 document.getElementById('gridShow').onclick=()=>grid.showModal();document.getElementById('gridClose').onclick=()=>grid.close();
-const portraits=['strategist-agent.png','searcher-agent.png','writer-agent.png','researcher-agent.png'];
-[...AGENTS,...customAgents].forEach((a,i)=>{const card=document.createElement('button');card.className='octopus-card';const img=document.createElement('img');img.src='src/assets/personas/'+portraits[i%4];img.alt='';const name=document.createElement('strong');name.textContent=a.name;const role=document.createElement('span');role.textContent=a.role;const note=document.createElement('small');note.textContent=i<4?'Meet this agent':'Your custom clay agent';card.append(img,name,role,note);card.onclick=()=>{grid.close();select(a);};document.getElementById('gridCards').append(card);});
+// Cards show the real octopi, custom looks and sculpted shapes included. The small picture is there until they are.
+const slot=(a,cls)=>{const box=document.createElement('div');box.className=cls;if(LOOKS[a.id]){const img=document.createElement('img');img.src=avatar(a.id);img.alt='';box.append(img);}return box;};
+const cardSlots=[];
+[...AGENTS,...customAgents].forEach((a,i)=>{const card=document.createElement('button');card.className='octopus-card';const live=slot(a,'octopus-slot');cardSlots.push({element:live,agent:a});const name=document.createElement('strong');name.textContent=a.name;const role=document.createElement('span');role.textContent=a.role;const note=document.createElement('small');note.textContent=i<4?'Meet this agent':'Your custom clay agent';card.append(live,name,role,note);card.onclick=()=>{grid.close();select(a);};document.getElementById('gridCards').append(card);});
+lineupWhenSeen(document.getElementById('gridCards'),()=>cardSlots);
 addEventListener('message',e=>{if(e.origin!==location.origin||!(embedded?e.source===parent:e.source===document.getElementById('researchWorkspaceFrame').contentWindow))return;const m=e.data;if(m?.type==='octopi-evidence'){if(['chat','reset','sources','merge'].includes(m.action))dataReef.feed(m);if(!embedded){sceneChat(m);recordEvidence(m,{research:m.session,title:m.question});}}if(m?.type==='octopi-music'&&['reef','search'].includes(m.scene))setMusicScene(m.scene);});
 // The octopi chat docked beside the ocean mirrors the panel's conversation, message by message.
 function sceneChat(m){
@@ -783,20 +761,21 @@ function sceneChat(m){
  if(m.action==='round'){const h=document.createElement('p');h.className='chat-round';h.textContent=m.text;list.append(h);}
  if(m.action!=='chat')return;
  list.querySelector('.chat-empty')?.remove();
- const row=document.createElement('article');row.className='chat-message';const img=document.createElement('img');img.src='src/assets/personas/'+(m.image||portraits[m.agent%4]);img.alt='';const box=document.createElement('div');const name=document.createElement('b');name.textContent=m.name;const tag=document.createElement('small');tag.textContent=(m.demo?'Demo · ':'')+'Round '+m.round;const text=document.createElement('p');text.textContent=m.text;box.append(tag,name,text);row.append(img,box);
+ const row=document.createElement('article');row.className='chat-message';const img=document.createElement('img');img.src=avatar(m.image||AGENTS[m.agent%4].id);img.alt='';const box=document.createElement('div');const name=document.createElement('b');name.textContent=m.name;const tag=document.createElement('small');tag.textContent=(m.demo?'Demo · ':'')+'Round '+m.round;const text=document.createElement('p');text.textContent=m.text;box.append(tag,name,text);row.append(img,box);
   const following=list.scrollHeight-list.scrollTop-list.clientHeight<90;list.append(row);if(following)list.scrollTop=list.scrollHeight;
   if(homeSceneEl.dataset.panel!=='chat')document.querySelector('.scene-tabs [data-panel=chat]').dataset.unread='yes';
 }
 if(embedded){camera.position.set(0,4.3,19);controls.target.set(0,1.4,0);}
 const arrivedAgent=customAgents.find(a=>a.id===new URLSearchParams(location.search).get('agent'));if(arrivedAgent&&!embedded)select(arrivedAgent);
 if(sessionStorage.getItem('octopi-show-grid')==='yes'&&!embedded){sessionStorage.removeItem('octopi-show-grid');grid.showModal();}
-tick();
+whileVisible(document.getElementById('homeScene'), tick);
 
 // The research desk opens as in-game overlay UI over the ocean: the form on the left, the octopi chat on the right.
-function openHomeResearch(mode='research'){
+// A new question or a saved project always loads afresh; otherwise reopening keeps the desk as it was.
+function openHomeResearch(mode='research',fresh=false){
  const desk=document.getElementById('researchWorkspace'),chat=document.getElementById('sceneChat'),frame=document.getElementById('researchWorkspaceFrame');
  const src='panel.html?embedded=1&unified=1&overlay=1&mode='+mode;
- if(frame.dataset.mode!==mode){frame.dataset.mode=mode;frame.src=src;document.getElementById('sceneConversation').replaceChildren();document.getElementById('sceneRound').textContent='Waiting for evidence';}
+ if(fresh||frame.dataset.mode!==mode){frame.dataset.mode=mode;frame.src=src;document.getElementById('sceneConversation').replaceChildren();document.getElementById('sceneRound').textContent='Waiting for evidence';}
  desk.hidden=chat.hidden=false;document.body.classList.add('workspace-open');gardenWorld?.releasePilot();gardenWorld?.expand(false);frameBetweenPanels();camera.updateProjectionMatrix();
  document.getElementById('homeScene').scrollIntoView({behavior:'smooth'});
 }
@@ -806,12 +785,14 @@ function showScenePanel(name){homeSceneEl.dataset.panel=name;for(const b of docu
 for(const b of document.querySelectorAll('.scene-tabs button'))b.onclick=()=>showScenePanel(b.dataset.panel);
 function closeHomeResearch(){document.getElementById('researchWorkspace').hidden=document.getElementById('sceneChat').hidden=true;document.body.classList.remove('workspace-open');frameBetweenPanels();camera.updateProjectionMatrix();}
 if(!embedded){
- addEventListener('octopi-resume',e=>openHomeResearch(e.detail.mode));
+ addEventListener('octopi-resume',e=>openHomeResearch(e.detail.mode,true));
  document.getElementById('returnToScene').onclick=closeHomeResearch;
  document.getElementById('sceneFollow').onsubmit=e=>{e.preventDefault();const box=document.getElementById('sceneFollowup'),text=box.value.trim();if(!text)return;box.value='';document.getElementById('researchWorkspaceFrame').contentWindow?.postMessage({type:'octopi-followup',text},location.origin);};
  document.getElementById('focusHomeSearch').onclick=()=>{document.getElementById('homeScene').scrollIntoView({behavior:'smooth'});q.focus({preventScroll:true});};
  document.getElementById('visitHomeGarden').onclick=()=>{document.getElementById('homeScene').scrollIntoView({behavior:'smooth'});gardenWorld.overview();gardenWorld.expand(true);};
- AGENTS.forEach((a,i)=>{const card=document.createElement('article'),img=document.createElement('img'),h=document.createElement('h3'),desc=document.createElement('p'),button=document.createElement('button');img.src='src/assets/personas/'+portraits[i];img.alt=a.name+' octopus';h.textContent=a.name;desc.textContent=a.role.replace('Agent · ','');button.textContent='Meet '+a.name;button.onclick=()=>{document.getElementById('homeScene').scrollIntoView({behavior:'smooth'});select(a);};card.append(img,h,desc,button);document.querySelector('.home-agent-cards').append(card);});
+ const homeSlots=[],homeCards=document.querySelector('.home-agent-cards');
+ AGENTS.forEach(a=>{const card=document.createElement('article'),live=slot(a,'octopus-slot'),h=document.createElement('h3'),desc=document.createElement('p'),button=document.createElement('button');homeSlots.push({element:live,agent:a});h.textContent=a.name;desc.textContent=a.role.replace('Agent · ','');button.textContent='Meet '+a.name;button.onclick=()=>{document.getElementById('homeScene').scrollIntoView({behavior:'smooth'});select(a);};card.append(live,h,desc,button);homeCards.append(card);});
+ lineupWhenSeen(homeCards,()=>homeSlots);
  if(new URLSearchParams(location.search).has('workspace'))openHomeResearch(new URLSearchParams(location.search).get('workspace'));
 }
 </script>

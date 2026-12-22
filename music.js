@@ -1,4 +1,4 @@
-import {mountWaterSounds} from './water-audio.js?v=2';
+import {mountWaterSounds} from './water-audio.js?v=3';
 const tracks={reef:'assets/bgm-dire-dire.mp3',search:'assets/bgm-water-level.mp3'};
 const audio=new Audio();audio.loop=true;audio.volume=.22;audio.preload='auto';
 const owner=crypto.randomUUID(),channel=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('octopi-audio'):null;

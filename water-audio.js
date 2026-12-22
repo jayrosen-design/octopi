@@ -37,7 +37,7 @@ export function attachWaterVoice(root,mesh){
   const now=performance.now()/1000;if(now-previous<.12)return;
   root.getWorldPosition(point);camera.getWorldPosition(eye);screen.copy(point).project(camera);
   spatial.pan=Math.max(-1,Math.min(1,screen.x));spatial.gain=screen.z<1&&Math.abs(screen.x)<1.3?1/(1+(point.distanceTo(eye)/12)**2):0;
-  const arm=root.userData.tentacles?.[hash%8]?.children[1]?.position.y||0;
+  const arm=root.userData.tentacles?.[0]?.userData.tip.position.y||0;
   const dt=now-previous,speed=previous?(point.distanceTo(last)+Math.abs(arm-lastArm)*2)/dt:0;
   if(speed>.015&&now>nextSwish){play('swish',spatial,pitch,Math.min(1,.3+speed));nextSwish=now+1.7+(hash%10)*.12+Math.random();}
   if(speed>.015&&now>nextFloat){play('float',spatial,pitch,.45);nextFloat=now+5+Math.random()*7;}

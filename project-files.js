@@ -2,6 +2,7 @@
 // imported, or synced to a shared Google Drive folder so a group can work on the same project.
 import {getConfig,saveConfig} from './octopi-config.js';
 import {getAccount} from './octopi-account.js';
+import {RESEARCH_LIMIT} from './research-store.js?v=home3';
 const KEYS={research:'deepsea-research-v1',agents:'deepsea-clay-agents-v1',collections:'octopi-agent-collections-v1',garden:'octopi-garden-knowledge-v1',points:'octopi-points'};
 const META='octopi-project-meta-v1';
 function readJSON(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')??fallback;}catch{return fallback;}}
@@ -13,23 +14,35 @@ export function projectBundle(){
   research:readJSON(KEYS.research,[]),agents:readJSON(KEYS.agents,[]),collections:readJSON(KEYS.collections,{}),garden:readJSON(KEYS.garden,{}),points:readJSON(KEYS.points,{total:0,events:[]})};
 }
 export function bundleSummary(bundle){const c=bundle.collections||{};return {research:(bundle.research||[]).length,agents:(bundle.agents||[]).length,items:Object.values(c).reduce((n,v)=>n+(v?.length||0),0),pods:Object.values(bundle.garden||{}).reduce((n,v)=>n+(v?.length||0),0)};}
-function mergeById(local,incoming,limit){const seen=new Map(local.map(x=>[x.id,x]));for(const item of incoming||[]){if(!item||typeof item.id!=='string')continue;const mine=seen.get(item.id);if(!mine||(item.updated||0)>(mine.updated||0))seen.set(item.id,item);}return [...seen.values()].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,limit);}
+// Everything already on this device stays. Incoming items fill the room that is left, newest first; the rest are counted as skipped.
+const stamp=x=>x.updated||x.created||0;
+function mergeById(local,incoming,limit,tally){
+ const seen=new Map(local.map(x=>[x.id,x])),fresh=new Map();
+ for(const item of incoming||[]){
+  if(!item||typeof item.id!=='string')continue;
+  const mine=seen.get(item.id);
+  if(!mine)fresh.set(item.id,item);else if(stamp(item)>stamp(mine))seen.set(item.id,item);
+ }
+ const added=[...fresh.values()].sort((a,b)=>stamp(b)-stamp(a)).slice(0,Math.max(0,limit-seen.size));
+ tally.skipped+=fresh.size-added.length;
+ return [...seen.values(),...added].sort((a,b)=>stamp(b)-stamp(a));
+}
 // Merge keeps both sides' work; replace adopts the file as-is.
 export function importBundle(bundle,mode='merge'){
  if(!bundle||bundle.format!=='octopi-project')throw Error('This is not an Octopi project file.');
- const account=getAccount();
+ const account=getAccount(),tally={skipped:0};
  if(mode==='replace'){for(const [k,key] of Object.entries(KEYS))if(bundle[k]!==undefined)localStorage.setItem(key,JSON.stringify(bundle[k]));}
  else{
-  localStorage.setItem(KEYS.research,JSON.stringify(mergeById(readJSON(KEYS.research,[]),bundle.research,24)));
-  localStorage.setItem(KEYS.agents,JSON.stringify(mergeById(readJSON(KEYS.agents,[]),bundle.agents,4)));
-  const collections=readJSON(KEYS.collections,{});for(const [agent,items] of Object.entries(bundle.collections||{}))collections[agent]=mergeById(collections[agent]||[],items,60);localStorage.setItem(KEYS.collections,JSON.stringify(collections));
-  const garden=readJSON(KEYS.garden,{});for(const [team,nodes] of Object.entries(bundle.garden||{})){const known=new Set((garden[team]||[]).map(n=>n.id));garden[team]=[...(garden[team]||[]),...(nodes||[]).filter(n=>n&&typeof n.id==='string'&&!known.has(n.id))].slice(-24);}localStorage.setItem(KEYS.garden,JSON.stringify(garden));
+  localStorage.setItem(KEYS.research,JSON.stringify(mergeById(readJSON(KEYS.research,[]),bundle.research,RESEARCH_LIMIT,tally)));
+  localStorage.setItem(KEYS.agents,JSON.stringify(mergeById(readJSON(KEYS.agents,[]),bundle.agents,4,tally)));
+  const collections=readJSON(KEYS.collections,{});for(const [agent,items] of Object.entries(bundle.collections||{}))collections[agent]=mergeById(collections[agent]||[],items,60,tally);localStorage.setItem(KEYS.collections,JSON.stringify(collections));
+  const garden=readJSON(KEYS.garden,{});for(const [team,nodes] of Object.entries(bundle.garden||{})){garden[team]=mergeById(garden[team]||[],nodes,24,tally);}localStorage.setItem(KEYS.garden,JSON.stringify(garden));
  }
  const contributors=[...new Set([...(projectMeta().contributors||[]),...(bundle.contributors||[]),bundle.author?.name,account?.name].filter(Boolean))].slice(0,20);
  const mine=projectMeta().name;
  saveProjectMeta({name:mode==='replace'||mine==='My Octopi project'?(bundle.name||mine):mine,contributors,lastSync:Date.now()});
  for(const event of ['research-updated','collections-updated','garden-knowledge-updated'])window.dispatchEvent(new Event(event));
- return bundleSummary(bundle);
+ return {...bundleSummary(bundle),skipped:tally.skipped};
 }
 export function downloadBundle(){const bundle=projectBundle();const blob=new Blob([JSON.stringify(bundle,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(bundle.name||'octopi-project').replace(/[^\w-]+/g,'-').toLowerCase()+'.octopi.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 

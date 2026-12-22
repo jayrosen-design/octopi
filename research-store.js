@@ -1,4 +1,6 @@
 const KEY='deepsea-research-v1';
+// One cap for saving and for project merges, so a merge can never hold more than the next save keeps.
+export const RESEARCH_LIMIT=24;
 export const starterCollections=[
  {id:'starter-panel',title:'How an expert panel works',question:'How should an education expert panel compare evidence and reach a useful recommendation?',kind:'Starter collection',agent:0,sources:[{title:'Deep Researcher · panel workflow',url:'https://github.com/jayrosen-design/deep-researcher-agent',content:'Original project documentation for four discussion rounds and a moderator synthesis.'}]},
  {id:'starter-navigator',title:'Connect to UF NaviGator',question:'How can I connect a research assistant to UF NaviGator securely?',kind:'Starter collection',agent:1,sources:[{title:'NaviGator API quickstart',url:'https://docs.ai.it.ufl.edu/docs/navigator_toolkit/getting_started/quickstart/',content:'Official instructions for personal keys and API requests.'},{title:'Text generation',url:'https://docs.ai.it.ufl.edu/docs/navigator_toolkit/capabilities/text_generation/',content:'Official chat-completion API documentation.'}]},
@@ -9,6 +11,9 @@ export function savedResearch(){try{return JSON.parse(localStorage.getItem(KEY)|
 export function collections(){return [...savedResearch(),...starterCollections];}
 export function findResearch(id){return collections().find(x=>x.id===id);}
 export function classify(question){const q=question.toLowerCase();return /teach|classroom|student|education|learning/.test(q)?'Education':/model|api|software|code|agent|navigator/.test(q)?'Technology':/design|creative|ux|clay/.test(q)?'Design':'General research';}
-export function saveResearch(record){const saved=savedResearch().filter(x=>x.id!==record.id);const safe={...record,category:record.category||classify(record.question),updated:Date.now()};try{localStorage.setItem(KEY,JSON.stringify([safe,...saved].slice(0,12)));window.dispatchEvent(new Event('research-updated'));return true;}catch{return false;}}
+export function saveResearch(record){const saved=savedResearch().filter(x=>x.id!==record.id);const safe={...record,category:record.category||classify(record.question),updated:Date.now()};const kept=[safe,...saved];
+ // Over the cap, the oldest demo run goes first so demos never push out live research.
+ while(kept.length>RESEARCH_LIMIT){const demo=kept.findLastIndex(x=>x.kind==='Demo research');kept.splice(demo>0?demo:kept.length-1,1);}
+ try{localStorage.setItem(KEY,JSON.stringify(kept));window.dispatchEvent(new Event('research-updated'));return true;}catch{return false;}}
 export function awardPoints(event,id,amount){let state;try{state=JSON.parse(localStorage.getItem('octopi-points')||'{"total":0,"events":[]}');}catch{state={total:0,events:[]};}const token=event+':'+id;if(!state.events.includes(token)){state.events.push(token);state.total+=amount;localStorage.setItem('octopi-points',JSON.stringify(state));}return state.total;}
 export function resumeResearch(record){sessionStorage.setItem('panel-question',record.question);sessionStorage.setItem('panel-resume',record.id);if(document.getElementById('researchWorkspace'))window.dispatchEvent(new CustomEvent('octopi-resume',{detail:{mode:record.mode==='research'?'research':'chat'}}));else location.href='index.html?workspace='+(record.mode==='research'?'research':'chat');}
