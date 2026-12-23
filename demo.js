@@ -6,7 +6,7 @@ import {gardenWorld} from './garden-world.js?v=5';
 import {noteBead} from './clay-graph.js';
 import {clayGrab} from './clay-grab.js?v=attached5';
 import {coarse} from './clay-scene.js';
-import {mountMusic, setMusicScene} from './music.js?v=claypods1';
+import {mountMusic, setMusicScene} from './music.js?v=tides1';
 import {LOOKS} from './crew-looks.js';
 import {WORKED} from './panel-crews.js';
 import {saveResearch} from './research-store.js?v=home3';

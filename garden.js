@@ -1,7 +1,7 @@
 // Standalone Garden page: the garden world, full size, with piloting and grabbing.
 import {navigatorVoice} from './navigator-voice.js';
 import {clayGrab} from './clay-grab.js?v=attached5';
-import {mountMusic} from './music.js?v=claypods1';
+import {mountMusic} from './music.js?v=tides1';
 import {gardenScene} from './garden-scene.js';
 import {gardenWorld,overviewFor} from './garden-world.js?v=5';
 const $=id=>document.getElementById(id);
