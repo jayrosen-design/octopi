@@ -18,7 +18,7 @@
   "octopus-control.js",
   "site-navigation.js?v=flow3",
   "site-navigation.css?v=3",
-  "music.js?v=claypods1",
+  "music.js?v=tides1",
   "vendor/three/three.webgpu.min.js",
   "vendor/three/three.tsl.min.js",
   "vendor/three/OrbitControls.js",

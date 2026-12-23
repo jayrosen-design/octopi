@@ -1,4 +1,4 @@
-import {claimSpeechAudio} from './music.js?v=claypods1';
+import {claimSpeechAudio} from './music.js?v=tides1';
 export function navigatorVoice({after,getKey=()=>'',onKey=()=>{}}){
  let key='',enabled=false,autoAllowed=false,controller=null,url='',token=0;const cache=new Map(),audio=new Audio();audio.volume=.85;
  const open=document.createElement('button');open.textContent='◖ Speech';open.type='button';after.after(open);

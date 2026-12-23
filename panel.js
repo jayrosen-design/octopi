@@ -3,7 +3,7 @@ import {findResearch,saveResearch,awardPoints} from './research-store.js?v=home3
 import {loadAgents} from './agent-store.js';
 import {avatar} from './crew-looks.js';
 import {CREWS,EXPERT_ROUNDS,METHODS,RESEARCH_ROUNDS,SOLO_ROUNDS,WORKED,demoReply,demoSummary,draftNotes} from './panel-crews.js';
-import {mountMusic,setMusicScene as localMusicScene} from './music.js?v=claypods1';
+import {mountMusic,setMusicScene as localMusicScene} from './music.js?v=tides1';
 const $=id=>document.getElementById(id);
 const unified=new URLSearchParams(location.search).has('unified');
 if(!unified)$('reefFrame').src=$('reefFrame').dataset.src;

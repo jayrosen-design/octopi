@@ -8,7 +8,7 @@ import {
 import {ClaySurface} from './clay-dynamics.js';
 import {adaptiveResolution, coarse, whileVisible} from './clay-scene.js';
 import {activateTool, toolForHit} from './clay-tools.js';
-import {mountMusic} from './music.js?v=claypods1';
+import {mountMusic} from './music.js?v=tides1';
 
 const $ = id => document.getElementById(id);
 const all = (selector, root = document) => [...root.querySelectorAll(selector)];
