@@ -4,7 +4,7 @@
 
 Repository: <https://github.com/jayrosen-design/octopi>
 
-- **Zero build step.** Static HTML/CSS/ES modules plus a 100-line Python bridge. No npm, no bundler.
+- **Zero build step.** Static HTML/CSS/ES modules plus a 100-line Python bridge that also runs as a Vercel function. No npm, no bundler.
 - **Demo first, live when connected.** Everything runs as an explicitly labelled demo. Add a UF NaviGator key (chat models + Kokoro speech) and a Tavily key (web search) for real research.
 - **Local-first.** Accounts, research, agent collections and garden bubbles live in `localStorage`; optional Firebase auth and Google Drive sync layer on top.
 - **Live 3D on every screen.** Three.js `WebGPURenderer` with TSL clay, falling back to WebGL 2. Phones get the same animated octopi, and the workshop works by touch.
@@ -25,7 +25,7 @@ Repository: <https://github.com/jayrosen-design/octopi>
 9. [Agent collections and pod bubbles](#agent-collections-and-pod-bubbles)
 10. [Accounts and authentication](#accounts-and-authentication)
 11. [Project files and Google Drive](#project-files-and-google-drive)
-12. [Local server API](#local-server-api)
+12. [Bridge API](#bridge-api)
 13. [3D scene](#3d-scene)
 14. [Audio](#audio)
 15. [Navigation and responsive layout](#navigation-and-responsive-layout)
@@ -46,9 +46,9 @@ python server.py          # Python 3, no packages required
 # open http://127.0.0.1:8765/
 ```
 
-The server serves the static files and acts as a fixed-destination bridge to the providers. It is required for live research and speech; the demo, the 3D scenes and the local storage features work from any static host.
+The server serves the static files and acts as a fixed-destination bridge to the providers. Live research and speech need this bridge, either from `server.py` or from the [Vercel function](#deploying-to-vercel); the demo, the 3D scenes and the local storage features work from any static host.
 
-Optional environment keys (used when the browser does not supply its own):
+Optional environment keys (used by `server.py` when the browser does not supply its own; the Vercel function ignores them):
 
 | Variable | Purpose |
 | --- | --- |
@@ -124,7 +124,7 @@ flowchart TB
             VOICE[navigator-voice.js]
         end
     end
-    subgraph Server["server.py (127.0.0.1:8765)"]
+    subgraph Server["server.py (127.0.0.1:8765) or Vercel"]
         ST[Static files]
         API["/api/* bridge"]
     end
@@ -151,7 +151,7 @@ Design principles:
 - **No framework, no build.** Every page is a self-contained HTML file importing ES modules. Three.js is loaded through an import map from the copy in `vendor/three/`.
 - **The panel is an iframe.** `panel.html` owns the research pipeline. The reef embeds it (`?embedded=1&unified=1&overlay=1&mode=…`) and mirrors its events into the scene through `postMessage`. Opened on its own, it sends the visitor to the reef with the desk open.
 - **Local-first state.** Modules under *State* each own one `localStorage` key and publish DOM `CustomEvent`s so any open view re-renders. Cross-tab updates arrive through the `storage` event.
-- **Providers are only reached through the bridge.** The browser never calls NaviGator or Tavily directly; `server.py` forwards to fixed hosts and redacts provider error bodies.
+- **Providers are only reached through the bridge.** The browser never calls NaviGator or Tavily directly; `api/index.py` forwards to fixed hosts and redacts provider error bodies.
 
 ---
 
@@ -230,7 +230,7 @@ sequenceDiagram
     actor U as User
     participant R as index.html (reef)
     participant P as panel.html (iframe)
-    participant S as server.py
+    participant S as Bridge (server.py or Vercel)
     participant N as NaviGator
     participant T as Tavily
 
@@ -503,20 +503,27 @@ Scope is `https://www.googleapis.com/auth/drive.file` — the app can only see f
 
 ---
 
-## Local server API
+## Bridge API
 
-`server.py` is a `ThreadingHTTPServer` on `127.0.0.1:8765`. It only accepts requests whose `Host`/`Origin` are the local preview, rejects `.py`/`.env`/dot-files, and limits JSON bodies to 180 kB.
+`api/index.py` holds the bridge and limits JSON bodies to 180 kB. It runs in two places:
+
+- **On your computer:** `server.py` extends it into a `ThreadingHTTPServer` on `127.0.0.1:8765`. It only accepts requests whose `Host`/`Origin` are the local preview, rejects `.py`/`.env`/dot-files, and can lend its environment keys.
+- **On Vercel:** the file is a function, and `vercel.json` sends every `/api/<action>` to it. It only accepts requests from pages on its own `https` address, and never lends keys: every visitor uses their own.
 
 | Method | Path | Body | Upstream | Notes |
 | --- | --- | --- | --- | --- |
-| GET | `/api/status` | — | — | `{navigator: bool, tavily: bool}` — whether server env keys exist |
+| GET | `/api/status` | — | — | `{navigator: bool, tavily: bool}` — whether the server can lend keys; always `false` on Vercel |
 | POST | `/api/models` | `navigatorKey?` | `GET api.ai.it.ufl.edu/v1/models` | list of chat model ids |
 | POST | `/api/search` | `query` (1–4000 chars), `tavilyKey?` | `POST api.tavily.com/search` | 6 results, basic depth, content ≤ 5000 chars |
 | POST | `/api/extract` | `urls` (1–3 http/https), `tavilyKey?` | `POST api.tavily.com/extract` | raw content ≤ 12 000 chars each |
 | POST | `/api/chat` | `model`, `messages` (1–20), `navigatorKey?` | `POST api.ai.it.ufl.edu/v1/chat/completions` | `max_tokens 1600`, `temperature .5` |
-| POST | `/api/speech` | `text` (≤ 4000), `voice`, `speed` (.5–2), `navigatorKey?` | `POST api.ai.it.ufl.edu/v1/audio/speech` | model `kokoro`, MP3 stream ≤ 12 MB |
+| POST | `/api/speech` | `text` (≤ 4000), `voice`, `speed` (.5–2), `navigatorKey?` | `POST api.ai.it.ufl.edu/v1/audio/speech` | model `kokoro`, MP3 ≤ 12 MB locally, 4.4 MB on Vercel |
 
 Errors are normalised: provider HTTP errors → `502` with a generic message, unreachable → `502`, validation → `400`. Provider response bodies are never echoed to the browser.
+
+### Deploying to Vercel
+
+Import the repository in Vercel and deploy. `vercel.json` already selects the plain-site preset, so no build command, output folder or environment variable is needed. Visitors paste their own keys in **Connect NaviGator**.
 
 ---
 
@@ -614,8 +621,8 @@ Provider keys: enter them in the research desk's **Connect NaviGator** dialog. T
 
 ## Security and privacy
 
-- The bridge accepts only local `Host`/`Origin`, forwards to fixed provider hosts, never logs, and redacts provider error bodies.
-- No keys ship with the app. Browser-supplied keys travel only to `127.0.0.1:8765` and onward to the matching provider; server environment keys are used only when the request omits one.
+- The bridge accepts only requests from its own site (`Host`/`Origin`), forwards to fixed provider hosts, never logs, and redacts provider error bodies.
+- No keys ship with the app. Browser-supplied keys travel only to the site's own bridge (`127.0.0.1:8765`, or the Vercel function on a deployed site) and onward to the matching provider. `server.py` uses its environment keys only when the request omits one; the Vercel function never uses any.
 - Research questions, evidence and speech text are sent to NaviGator/Tavily and may consume provider credits. **Stop** cancels subsequent steps; requests already sent may still finish.
 - `postMessage` handlers verify `origin` and `source` on both sides. External source links open with `rel="noopener noreferrer"`; only `http(s)` URLs are rendered as links.
 - Drive access is limited to `drive.file`. Firebase and Google SDKs load only when configured.
@@ -641,13 +648,14 @@ AI-generated reports can contain mistakes. Open the sources, check citations and
 
 ```bash
 node --test tests/data.test.mjs      # merge, storage caps, papers, panel crews, file references
+python -m unittest tests/test_bridge.py   # the provider bridge, locally and as the Vercel function
 python server.py &                   # then, with Playwright installed:
 node --test tests/browser.test.mjs   # every page on a phone, the clay shader, the panel modes, the demo
 ```
 
 The browser tests run in headless Chromium with software WebGL 2 and an emulated iPhone 13. They check that each page loads without errors and fits the screen, that the panel modes and the demo finish, and that live runs send the right requests to a stand-in provider. They do not measure frame rate on real hardware, and WebGPU has not been tested there.
 
-Not verified with credentials: live NaviGator/Tavily runs, Firebase sign-in against a real project, Google Drive round trips with a real client ID. The local server is a single-user preview, not a hosted multi-user service.
+Not verified with credentials: live NaviGator/Tavily runs, Firebase sign-in against a real project, Google Drive round trips with a real client ID. The local server is a single-user preview, not a hosted multi-user service. The Vercel function was built and run with Vercel's own tools against stand-in providers, not on a live deployment.
 
 ---
 
@@ -655,7 +663,9 @@ Not verified with credentials: live NaviGator/Tavily runs, Firebase sign-in agai
 
 ```
 octopi/
-├─ server.py                 Static server + provider bridge
+├─ server.py                 Local static server, using the bridge below
+├─ api/index.py              Provider bridge, and the Vercel function
+├─ vercel.json               Vercel routing for /api
 ├─ index.html                The reef (home)
 ├─ welcome.html · account.html · projects.html · about.html · landing.html
 ├─ panel.html · panel.js · panel-crews.js · panel.css · panel-layout.js · unified-workspace.css
@@ -672,7 +682,7 @@ octopi/
 ├─ src/assets/personas/      Original agent portraits
 ├─ assets/                   Music, imagery and rendered octopus portraits (assets/octopi)
 ├─ vendor/three/             Three.js 0.184.0 (MIT)
-└─ tests/                    Node and browser tests
+└─ tests/                    Node, Python and browser tests
 ```
 
 Cache-busting is manual: stylesheet and module URLs carry `?v=` tokens that are bumped when a file changes.
